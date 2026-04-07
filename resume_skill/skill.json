@@ -1,0 +1,50 @@
+{
+  "name": "resume-builder",
+  "version": "1.0.0",
+  "description": "简约简历生成器 - 七个职业模板的简历制作工具",
+  "type": "web-application",
+  "author": "Resume Builder Team",
+  "files": [
+    "index.html",
+    "style.css",
+    "script.js",
+    "使用教程.md"
+  ],
+  "requirements": [
+    "现代浏览器（Chrome 90+、Firefox 88+、Safari 14+）",
+    "网络连接（用于加载Font Awesome图标和第三方库）"
+  ],
+  "features": [
+    "七个职业模板（产品经理、内容运营、图书编辑、游戏策划、HR、新闻采编、行政事务）",
+    "实时编辑与预览",
+    "PDF导出功能",
+    "简历上传（TXT格式）",
+    "排版设置（字体、字号、行距）",
+    "响应式设计",
+    "本地数据保存（localStorage）"
+  ],
+  "usage": {
+    "quickStart": "双击index.html文件即可在浏览器中运行",
+    "advanced": "可使用本地服务器（python -m http.server 8000）获得更好体验"
+  },
+  "dependencies": [
+    {
+      "name": "jsPDF",
+      "url": "https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js",
+      "usage": "PDF生成"
+    },
+    {
+      "name": "html2canvas",
+      "url": "https://unpkg.com/html2canvas@latest/dist/html2canvas.min.js",
+      "usage": "HTML转Canvas"
+    },
+    {
+      "name": "Font Awesome",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "usage": "图标字体"
+    }
+  ],
+  "license": "仅供学习和参考使用，可自由修改和分发",
+  "created": "2026-04-06",
+  "updated": "2026-04-06"
+}

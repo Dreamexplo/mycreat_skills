@@ -1,0 +1,145 @@
+{
+  "name": "陈小明",
+  "title": "全栈开发者 | 技术顾问",
+  "bio": "拥有8年全栈开发经验，专注于Web技术和云原生应用。热爱开源，喜欢分享技术知识。",
+  "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=400&q=80",
+  "navItems": [
+    {
+      "name": "主页",
+      "icon": "home",
+      "section": "home"
+    },
+    {
+      "name": "作品集",
+      "icon": "briefcase",
+      "section": "portfolio"
+    },
+    {
+      "name": "我的服务",
+      "icon": "store",
+      "section": "shop"
+    },
+    {
+      "name": "技术博客",
+      "icon": "newspaper",
+      "section": "news"
+    },
+    {
+      "name": "关于我",
+      "icon": "info-circle",
+      "section": "about"
+    },
+    {
+      "name": "联系",
+      "icon": "envelope",
+      "section": "contact"
+    }
+  ],
+  "customNav1": "开源项目",
+  "customNav2": "技术栈",
+  "theme": "dark",
+  "primaryColor": "#3b82f6",
+  "fontFamily": "'Inter', 'Noto Sans SC', sans-serif",
+  "showPortfolio": true,
+  "showShop": true,
+  "showNews": true,
+  "showAbout": true,
+  "showContact": true,
+  "weibo": "@tech_xiaoming",
+  "github": "github.com/xiaomingchen",
+  "email": "xiaoming@example.com",
+  "website": "https://xiaoming.dev",
+  "statProjects": "42",
+  "statExperience": "8",
+  "statClients": "76",
+  "statFollowers": "3.2k",
+  "portfolioItems": [
+    {
+      "title": "电商云平台",
+      "description": "基于微服务架构的大型电商平台，支持百万级并发交易。",
+      "tags": ["微服务", "Docker", "Kubernetes", "React"],
+      "icon": "shopping-cart"
+    },
+    {
+      "title": "实时协作工具",
+      "description": "类似Google Docs的实时协作编辑器，支持多人同时编辑和评论。",
+      "tags": ["WebSocket", "Node.js", "MongoDB", "Vue.js"],
+      "icon": "users"
+    },
+    {
+      "title": "AI图像识别API",
+      "description":提供图像识别和分类的RESTful API服务，准确率超过95%。",
+      "tags": ["Python", "TensorFlow", "FastAPI", "AWS"],
+      "icon": "robot"
+    }
+  ],
+  "shopItems": [
+    {
+      "title": "技术咨询",
+      "price": "￥800/小时",
+      "description": "提供架构设计、技术选型、代码审查等专业咨询服务。",
+      "features": ["架构设计", "技术选型", "代码审查", "性能优化"]
+    },
+    {
+      "title": "全栈开发",
+      "price": "￥25,000起",
+      "description": "从需求分析到部署上线的完整Web应用开发服务。",
+      "features": ["前后端开发", "数据库设计", "API开发", "部署运维"]
+    },
+    {
+      "title": "团队培训",
+      "price": "￥5,000/天",
+      "description": "针对团队的技术培训，提升开发效率和代码质量。",
+      "features": ["现代前端技术", "后端最佳实践", "DevOps", "代码规范"]
+    }
+  ],
+  "newsItems": [
+    {
+      "date": "2026-03-28",
+      "title": "在TechConf 2026发表演讲",
+      "description": "分享了'云原生架构的演进与实践'主题，获得与会者高度评价。",
+      "tags": ["演讲", "会议"]
+    },
+    {
+      "date": "2026-03-15",
+      "title": "开源项目突破1000星",
+      "description": "我的开源项目'FastAPI-Boilerplate'在GitHub上获得1000星标。",
+      "tags": ["开源", "里程碑"]
+    },
+    {
+      "date": "2026-02-10",
+      "title": "新书《现代Web开发实战》出版",
+      "description": "历时一年编写的技术书籍正式出版，涵盖全栈开发最佳实践。",
+      "tags": ["出版", "书籍"]
+    }
+  ],
+  "skills": [
+    {
+      "name": "JavaScript/TypeScript",
+      "level": 95
+    },
+    {
+      "name": "React/Vue.js",
+      "level": 90
+    },
+    {
+      "name": "Node.js/Python",
+      "level": 88
+    },
+    {
+      "name": "云原生/DevOps",
+      "level": 85
+    },
+    {
+      "name": "数据库设计",
+      "level": 82
+    },
+    {
+      "name": "系统架构",
+      "level": 80
+    }
+  ],
+  "aboutText": "我是一名全栈开发者和技术顾问，拥有8年行业经验。专注于构建高性能、可扩展的Web应用和云原生解决方案。\n\n在职业生涯中，我领导过多个大型项目，从零到一构建了多个成功产品。我坚信技术应该服务于业务，好的架构能够推动业务增长。\n\n除了开发工作，我还热衷于技术分享和教育。我经常在技术社区发表文章，举办工作坊，并担任多个开源项目的维护者。\n\n我的技术栈涵盖现代Web开发的各个方面：前端（React、Vue.js）、后端（Node.js、Python）、数据库（PostgreSQL、MongoDB）、云服务（AWS、Azure）和DevOps工具链。",
+  "custom1Content": "<h3>开源项目</h3>\n<p>我维护和贡献了多个开源项目，以下是一些主要项目：</p>\n<ul>\n<li><strong>FastAPI-Boilerplate</strong>：一个现代化的FastAPI项目模板，包含最佳实践和常用功能。</li>\n<li><strong>React-Admin-Dashboard</strong>：基于React的管理后台模板，支持多种图表和组件。</li>\n<li><strong>Microservices-Example</strong>：使用Node.js和Docker的微服务架构示例项目。</li>\n</ul>\n<p>所有项目都可以在GitHub上找到，欢迎Star和贡献！</p>",
+  "custom2Content": "<h3>技术栈与工具</h3>\n<p>我日常使用的技术和工具：</p>\n<div class=\"tech-stack\">\n<div class=\"tech-category\">\n<h4>前端</h4>\n<p>React, Vue.js, TypeScript, Webpack, Vite, Tailwind CSS</p>\n</div>\n<div class=\"tech-category\">\n<h4>后端</h4>\n<p>Node.js, Python, FastAPI, Express.js, GraphQL, RESTful API</p>\n</div>\n<div class=\"tech-category\">\n<h4>数据库</h4>\n<p>PostgreSQL, MongoDB, Redis, MySQL, Elasticsearch</p>\n</div>\n<div class=\"tech-category\">\n<h4>云服务</h4>\n<p>AWS (EC2, S3, RDS, Lambda), Docker, Kubernetes, CI/CD</p>\n</div>\n<div class=\"tech-category\">\n<h4>开发工具</h4>\n<p>VS Code, Git, GitHub Actions, Jira, Figma, Postman</p>\n</div>\n</div>"
+}

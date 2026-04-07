@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简约简历生成器 - 七个职业模板</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <h1><i class="fas fa-file-alt"></i> 简约简历生成器</h1>
+            <p class="subtitle">专为七个职业设计 · 简约一致 · 突出重点</p>
+        </header>
+
+        <main class="app-main">
+            <div class="app-layout">
+                <!-- 左侧控制面板 -->
+                <aside class="control-panel">
+                    <section class="panel-section">
+                        <h2><i class="fas fa-layer-group"></i> 选择模板</h2>
+                        <div class="template-grid" id="template-selector">
+                            <div class="template-card active" data-template="product-manager">
+                                <div class="template-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <h3>产品经理</h3>
+                                <p>强调产品思维、项目管理、数据分析</p>
+                            </div>
+                            <div class="template-card" data-template="content-operation">
+                                <div class="template-icon">
+                                    <i class="fas fa-pen-nib"></i>
+                                </div>
+                                <h3>内容运营</h3>
+                                <p>突出内容策划、用户增长、数据分析</p>
+                            </div>
+                            <div class="template-card" data-template="book-editor">
+                                <div class="template-icon">
+                                    <i class="fas fa-book-open"></i>
+                                </div>
+                                <h3>图书编辑与策划</h3>
+                                <p>专注内容审校、选题策划、出版流程</p>
+                            </div>
+                            <div class="template-card" data-template="game-designer">
+                                <div class="template-icon">
+                                    <i class="fas fa-gamepad"></i>
+                                </div>
+                                <h3>游戏策划</h3>
+                                <p>强调游戏设计、系统规划、玩家心理</p>
+                            </div>
+                            <div class="template-card" data-template="hr">
+                                <div class="template-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <h3>HR</h3>
+                                <p>突出人才招聘、组织发展、员工关系</p>
+                            </div>
+                            <div class="template-card" data-template="news-editor">
+                                <div class="template-icon">
+                                    <i class="fas fa-newspaper"></i>
+                                </div>
+                                <h3>新闻采编</h3>
+                                <p>专注采写能力、新闻敏感度、编辑技能</p>
+                            </div>
+                            <div class="template-card" data-template="administrative">
+                                <div class="template-icon">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </div>
+                                <h3>综合行政事务</h3>
+                                <p>强调协调能力、办公管理、事务处理</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <h2><i class="fas fa-edit"></i> 编辑内容</h2>
+                        <div class="form-group">
+                            <label for="resume-title">简历标题</label>
+                            <input type="text" id="resume-title" placeholder="例如：高级产品经理简历">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="personal-info">个人信息</label>
+                            <textarea id="personal-info" rows="2" placeholder="姓名、电话、邮箱、地址等"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="personal-statement">个人宣言</label>
+                            <textarea id="personal-statement" rows="2" placeholder="一段简短的个人宣言或职业目标描述"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="photo-upload">个人照片</label>
+                            <div class="photo-upload-container">
+                                <input type="file" id="photo-upload" accept="image/*" class="photo-upload-input">
+                                <label for="photo-upload" class="photo-upload-label">
+                                    <i class="fas fa-camera"></i> 选择照片
+                                </label>
+                                <div class="photo-preview" id="photo-preview">
+                                    <div class="photo-placeholder">
+                                        <i class="fas fa-user-circle"></i>
+                                        <span>暂无照片</span>
+                                    </div>
+                                </div>
+                                <div class="photo-hint">
+                                    建议尺寸：35×45mm (413×531像素)，大小不超过2MB
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="work-experience">工作经历</label>
+                            <textarea id="work-experience" rows="4" placeholder="按时间倒序列出工作经历"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="campus-experience">在校经历</label>
+                            <textarea id="campus-experience" rows="3" placeholder="学生会、社团、项目实践、实习、竞赛等校园经历"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="education">教育背景</label>
+                            <textarea id="education" rows="3" placeholder="学历、专业、毕业院校"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="skills">专业技能</label>
+                            <textarea id="skills" rows="3" placeholder="按模板要求填写相关技能"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="additional-info">附加信息</label>
+                            <textarea id="additional-info" rows="3" placeholder="项目经历、证书、语言能力等"></textarea>
+                        </div>
+
+                        <div class="form-group custom-sections-container">
+                            <label>自定义区块</label>
+                            <div id="custom-sections-list">
+                                <!-- 自定义区块将在此动态生成 -->
+                            </div>
+                            <button type="button" id="add-custom-section" class="btn btn-outline add-custom-section-btn">
+                                <i class="fas fa-plus"></i> 添加新区块
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <h2><i class="fas fa-font"></i> 排版设置</h2>
+                        <div class="form-group">
+                            <label for="font-family-select">字体选择</label>
+                            <select id="font-family-select" class="font-select">
+                                <option value="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif">默认字体</option>
+                                <option value="'Microsoft YaHei', '微软雅黑', sans-serif">微软雅黑</option>
+                                <option value="'SimSun', '宋体', serif">宋体</option>
+                                <option value="'SimHei', '黑体', sans-serif">黑体</option>
+                                <option value="'KaiTi', '楷体', serif">楷体</option>
+                                <option value="'FangSong', '仿宋', serif">仿宋</option>
+                                <option value="'Arial', sans-serif">Arial</option>
+                                <option value="'Times New Roman', serif">Times New Roman</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="font-size-select">字号设置</label>
+                            <select id="font-size-select" class="font-select">
+                                <option value="small">较小</option>
+                                <option value="medium" selected>标准</option>
+                                <option value="large">较大</option>
+                                <option value="x-large">特大</option>
+                            </select>
+                            <div class="font-size-hint" id="font-size-hint">标准大小（约12-14px正文）</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="line-height-select">行距设置</label>
+                            <select id="line-height-select" class="font-select">
+                                <option value="1.0">紧凑 (1.0)</option>
+                                <option value="1.2" selected>标准 (1.2)</option>
+                                <option value="1.5">宽松 (1.5)</option>
+                                <option value="1.8">宽裕 (1.8)</option>
+                            </select>
+                        </div>
+
+                        <button type="button" id="reset-typography" class="btn btn-outline">
+                            <i class="fas fa-undo"></i> 重置排版设置
+                        </button>
+                    </section>
+
+                    <section class="panel-section">
+                        <h2><i class="fas fa-download"></i> 导出选项</h2>
+                        <div class="action-buttons">
+                            <button type="button" id="preview-btn" class="btn btn-secondary">
+                                <i class="fas fa-eye"></i> 预览简历
+                            </button>
+                            <button type="button" id="download-pdf-btn" class="btn btn-primary">
+                                <i class="fas fa-file-pdf"></i> 下载PDF
+                            </button>
+                            <button type="button" id="load-example-btn" class="btn btn-outline">
+                                <i class="fas fa-magic"></i> 加载示例
+                            </button>
+                            <button type="button" id="upload-resume-btn" class="btn btn-outline">
+                                <i class="fas fa-upload"></i> 上传简历
+                            </button>
+                            <input type="file" id="resume-upload" accept=".pdf,.txt,.doc,.docx" class="file-upload-hidden" aria-label="上传简历文件" title="支持PDF、TXT、DOC、DOCX格式">
+                            <button type="button" id="reset-btn" class="btn btn-outline">
+                                <i class="fas fa-redo"></i> 重置内容
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <h2><i class="fas fa-save"></i> 保存与加载</h2>
+                        <button id="save-button" class="action-button">保存内容到本地</button>
+                        <input type="file" id="load-input" class="action-button" accept="application/json" style="display: none;">
+                        <button id="load-button" class="action-button">加载本地内容</button>
+                    </section>
+                </aside>
+
+                <!-- 右侧简历预览 -->
+                <section class="resume-preview">
+                    <div class="preview-header">
+                        <h2><i class="fas fa-file-contract"></i> 简历预览</h2>
+                        <div class="preview-controls">
+                            <button type="button" id="zoom-in" class="icon-btn" title="放大预览">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                            <button type="button" id="zoom-out" class="icon-btn" title="缩小预览">
+                                <i class="fas fa-search-minus"></i>
+                            </button>
+                            <button type="button" id="fullscreen" class="icon-btn" title="全屏预览">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="preview-container">
+                        <div class="resume-paper" id="resume-content">
+                            <!-- 简历内容将通过JavaScript动态生成 -->
+                            <div class="resume-header">
+                                <h1 class="resume-name">张明</h1>
+                                <h2 class="resume-title">高级产品经理</h2>
+                                <div class="contact-info">
+                                    <span><i class="fas fa-phone"></i> 138-0013-8000</span>
+                                    <span><i class="fas fa-envelope"></i> zhangming@example.com</span>
+                                    <span><i class="fas fa-map-marker-alt"></i> 北京市海淀区</span>
+                                    <span><i class="fab fa-linkedin"></i> linkedin.com/in/zhangming</span>
+                                </div>
+                            </div>
+
+                            <div class="resume-section">
+                                <h3><i class="fas fa-briefcase"></i> 工作经历</h3>
+                                <div class="resume-item">
+                                    <h4>高级产品经理 · 某科技公司</h4>
+                                    <div class="item-meta">2020年6月 - 至今 · 北京</div>
+                                    <ul>
+                                        <li>负责公司核心产品的规划与迭代，带领5人产品团队</li>
+                                        <li>通过用户调研和数据分析，优化产品功能，提升用户留存率15%</li>
+                                        <li>协调设计、开发、测试团队，确保产品按时高质量交付</li>
+                                    </ul>
+                                </div>
+                                <div class="resume-item">
+                                    <h4>产品经理 · 某互联网公司</h4>
+                                    <div class="item-meta">2018年3月 - 2020年5月 · 上海</div>
+                                    <ul>
+                                        <li>从0到1负责新产品线规划，上线后首年实现营收500万</li>
+                                        <li>建立产品数据监控体系，关键指标可视化率达到90%</li>
+                                        <li>主导跨部门协作，推动产品技术架构升级</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="resume-section">
+                                <h3><i class="fas fa-university"></i> 在校经历</h3>
+                                <p>请填写在校经历</p>
+                            </div>
+
+                            <div class="resume-section">
+                                <h3><i class="fas fa-graduation-cap"></i> 教育背景</h3>
+                                <div class="resume-item">
+                                    <h4>清华大学 · 计算机科学与技术</h4>
+                                    <div class="item-meta">2014年9月 - 2018年6月 · 硕士</div>
+                                    <p>研究方向：人机交互与用户体验设计</p>
+                                </div>
+                            </div>
+
+                            <div class="resume-section">
+                                <h3><i class="fas fa-tools"></i> 专业技能</h3>
+                                <div class="skills-list">
+                                    <span class="skill-tag">产品规划</span>
+                                    <span class="skill-tag">用户调研</span>
+                                    <span class="skill-tag">数据分析</span>
+                                    <span class="skill-tag">Axure</span>
+                                    <span class="skill-tag">敏捷开发</span>
+                                    <span class="skill-tag">团队管理</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="preview-footer">
+                        <p>提示：点击上方按钮可放大预览，编辑左侧表单内容实时更新</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>简约简历生成器 &copy; 2026 | 基于794×1123像素最佳排版设计 | 七个职业模板</p>
+            <p class="footer-links">
+                <a href="#"><i class="fas fa-question-circle"></i> 使用帮助</a>
+                <a href="#"><i class="fas fa-download"></i> 模板说明</a>
+                <a href="#"><i class="fas fa-code"></i> 设计原则</a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- 预览模态框 -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>全屏预览</h2>
+                <button type="button" class="close-modal" title="关闭预览">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-preview">
+                <!-- 全屏预览内容 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="examples.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

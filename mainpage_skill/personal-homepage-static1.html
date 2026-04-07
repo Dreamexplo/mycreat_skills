@@ -1,0 +1,531 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="nature" style="--primary-color: #4a6fa5; --font-family: 'Inter', 'Noto Sans SC', sans-serif;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页 - 个人主页</title>
+    <link rel="stylesheet" href="http://127.0.0.1:3000/mainpage/mainpage.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <style>
+        /* 隐藏编辑相关元素的内联样式 */
+        .config-panel,
+        #config-toggle,
+        #theme-toggle,
+        .nav-actions,
+        .config-actions,
+        #export-static-html,
+        #preview-homepage {
+            display: none !important;
+        }
+
+        /* 确保导航栏没有配置按钮 */
+        .nav-actions {
+            display: none;
+        }
+
+        /* 基本样式保障，防止CSS文件丢失时页面完全混乱 */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family, 'Inter', 'Noto Sans SC', sans-serif);
+            margin: 0;
+            padding: 0;
+            color: var(--text-color, #333);
+            background-color: var(--bg-color, #fff);
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface-color, #fff);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .main-content {
+            margin-top: 64px;
+            padding: 20px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .content-section {
+            display: none;
+            scroll-margin-top: 64px; /* 为固定导航栏留出空间 */
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* 响应式基础 */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 (移除配置按钮) -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="#home" class="brand-logo">
+                    <i class="fas fa-user-circle"></i>
+                    <span class="brand-text">个人主页</span>
+                </a>
+            </div>
+            <ul class="nav-menu" id="nav-menu">
+                
+                <li class="nav-item">
+                    <a href="#home" class="nav-link" data-section="home">
+                        <i class="fas fa-home"></i>
+                        <span>主页</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#portfolio" class="nav-link" data-section="portfolio">
+                        <i class="fas fa-briefcase"></i>
+                        <span>作品集</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#news" class="nav-link" data-section="news">
+                        <i class="fas fa-newspaper"></i>
+                        <span>最新动态</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#about" class="nav-link" data-section="about">
+                        <i class="fas fa-info-circle"></i>
+                        <span>关于我</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#contact" class="nav-link" data-section="contact">
+                        <i class="fas fa-envelope"></i>
+                        <span>联系方式</span>
+                    </a>
+                </li>
+            </ul>
+            <!-- 移除导航动作按钮 -->
+            <button class="nav-toggle" id="nav-toggle" aria-label="导航菜单">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        
+        <section class="content-section active" id="home-section">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <div class="hero-avatar" id="hero-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h1 class="hero-title" id="hero-title">个人主页</h1>
+                    <p class="hero-subtitle" id="hero-subtitle">前端开发者 | 设计师 | 创意工作者</p>
+                    <p class="hero-bio" id="hero-bio">这里是一个自定义的个人主页，你可以通过右侧的配置面板自定义所有内容。包括导航栏、主题风格、个人信息等。保存后内容将自动更新。</p>
+                    <div class="hero-actions">
+                        <a href="#portfolio" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> 查看作品
+                        </a>
+                        <a href="#contact" class="btn btn-outline">
+                            <i class="fas fa-envelope"></i> 联系我
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="stat-projects">12</div>
+                        <div class="stat-label">项目作品</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="stat-experience">5</div>
+                        <div class="stat-label">年经验</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="stat-clients">48</div>
+                        <div class="stat-label">服务客户</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="stat-followers">2.5k</div>
+                        <div class="stat-label">关注者</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="content-section" id="portfolio-section">
+            <div class="section-header">
+                <h2><i class="fas fa-briefcase"></i> 作品集</h2>
+                <p class="section-subtitle">展示我的项目与作品</p>
+            </div>
+            <div class="portfolio-grid" id="portfolio-grid">
+                <div class="portfolio-item">
+                    <div class="portfolio-image">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <div class="portfolio-content">
+                        <h3>个人主页模板</h3>
+                        <p>一个可自定义的个人主页模板，支持多种主题和配置选项。</p>
+                        <div class="portfolio-tags">
+                            <span class="tag">HTML/CSS</span><span class="tag">JavaScript</span><span class="tag">响应式</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item">
+                    <div class="portfolio-image">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div class="portfolio-content">
+                        <h3>移动端应用</h3>
+                        <p>跨平台的移动应用，提供优秀的用户体验和性能。</p>
+                        <div class="portfolio-tags">
+                            <span class="tag">React Native</span><span class="tag">iOS/Android</span><span class="tag">UI/UX</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-item">
+                    <div class="portfolio-image">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="portfolio-content">
+                        <h3>数据可视化平台</h3>
+                        <p>交互式数据可视化工具，支持多种图表类型和实时数据。</p>
+                        <div class="portfolio-tags">
+                            <span class="tag">D3.js</span><span class="tag">Vue.js</span><span class="tag">数据可视化</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="content-section" id="news-section">
+            <div class="section-header">
+                <h2><i class="fas fa-newspaper"></i> 最新动态</h2>
+                <p class="section-subtitle">近期活动与更新</p>
+            </div>
+            <div class="news-timeline" id="news-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">2026-04-01</div>
+                    <div class="timeline-content">
+                        <h3>发布个人主页模板v1.0</h3>
+                        <p>全新的个人主页模板上线，支持自定义配置和多种主题风格。</p>
+                        <div class="timeline-tags">
+                            <span class="tag">发布</span><span class="tag">更新</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2026-03-15</div>
+                    <div class="timeline-content">
+                        <h3>参加前端技术大会</h3>
+                        <p>在2026年前端技术大会上分享了关于"现代CSS布局技术"的主题演讲。</p>
+                        <div class="timeline-tags">
+                            <span class="tag">演讲</span><span class="tag">会议</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">2026-02-28</div>
+                    <div class="timeline-content">
+                        <h3>新项目：数据可视化平台</h3>
+                        <p>开始开发一个新的数据可视化平台，支持实时数据流和交互式图表。</p>
+                        <div class="timeline-tags">
+                            <span class="tag">项目</span><span class="tag">开发中</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="content-section" id="about-section">
+            <div class="section-header">
+                <h2><i class="fas fa-info-circle"></i> 关于我</h2>
+                <p class="section-subtitle">了解更多关于我的信息</p>
+            </div>
+            <div class="about-content">
+                <div class="about-text" id="about-text">
+                    <p>我是一名充满热情的前端开发者，专注于创造美观、实用且高性能的Web应用。拥有5年的开发经验，擅长使用现代前端技术栈。</p><p></p><p>我的工作哲学是：代码不仅要能运行，还要易于维护、可扩展且高效。我相信好的设计能提升用户体验，而好的代码能确保产品的稳定性。</p><p></p><p>在业余时间，我喜欢探索新技术、参加技术社区活动，并分享我的知识和经验。</p>
+                </div>
+                <div class="about-skills">
+                    <h3><i class="fas fa-tools"></i> 技能专长</h3>
+                    <div class="skills-grid" id="skills-grid">
+                        
+                            <div class="skill-item">
+                                <div class="skill-name">HTML/CSS</div>
+                                <div class="skill-bar">
+                                    <div class="skill-level" style="width: 95%"></div>
+                                </div>
+                                <div class="skill-percent">95%</div>
+                            </div>
+                        
+                            <div class="skill-item">
+                                <div class="skill-name">JavaScript</div>
+                                <div class="skill-bar">
+                                    <div class="skill-level" style="width: 90%"></div>
+                                </div>
+                                <div class="skill-percent">90%</div>
+                            </div>
+                        
+                            <div class="skill-item">
+                                <div class="skill-name">React</div>
+                                <div class="skill-bar">
+                                    <div class="skill-level" style="width: 85%"></div>
+                                </div>
+                                <div class="skill-percent">85%</div>
+                            </div>
+                        
+                            <div class="skill-item">
+                                <div class="skill-name">UI/UX设计</div>
+                                <div class="skill-bar">
+                                    <div class="skill-level" style="width: 80%"></div>
+                                </div>
+                                <div class="skill-percent">80%</div>
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="content-section" id="contact-section">
+            <div class="section-header">
+                <h2><i class="fas fa-envelope"></i> 联系方式</h2>
+                <p class="section-subtitle">欢迎与我取得联系</p>
+            </div>
+            <div class="contact-content">
+                <div class="contact-info" id="contact-info">
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h3>邮箱</h3>
+                            <p>example@email.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fab fa-github"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h3>GitHub</h3>
+                            <p>github.com/username</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fab fa-weibo"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h3>微博</h3>
+                            <p>@username</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <h3><i class="fas fa-paper-plane"></i> 发送消息</h3>
+                    <form id="message-form">
+                        <div class="form-group">
+                            <label for="message-name">姓名</label>
+                            <input type="text" id="message-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message-email">邮箱</label>
+                            <input type="email" id="message-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message-subject">主题</label>
+                            <input type="text" id="message-subject" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message-content">内容</label>
+                            <textarea id="message-content" rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> 发送消息
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-info">
+                <div class="footer-brand">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="footer-name">个人主页</span>
+                </div>
+                <p class="footer-copyright">© 2026 个人主页. 保留所有权利.</p>
+            </div>
+            <div class="footer-links" id="footer-links">
+                <a href="#home" class="footer-link">主页</a><a href="#portfolio" class="footer-link">作品集</a><a href="#news" class="footer-link">最新动态</a><a href="#about" class="footer-link">关于我</a><a href="#contact" class="footer-link">联系方式</a>
+            </div>
+            <div class="footer-social" id="footer-social">
+                
+                <a href="https://github.com/username" class="social-link" title="github" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="https://weibo.com/username" class="social-link" title="weibo" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-weibo"></i>
+                </a>
+                <a href="mailto:example@email.com" class="social-link" title="email" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-envelope"></i>
+                </a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>本页面内容可通过配置面板完全自定义 | 使用 <a href="#" class="footer-highlight">个人主页模板</a> 构建</p>
+        </div>
+    </footer>
+
+    <!-- 脚本 (移除配置功能) -->
+    <script>
+        // 简化版脚本，仅包含导航和基本交互
+        
+        // 简化版脚本 - 仅包含导航和基本交互
+        document.addEventListener('DOMContentLoaded', function() {
+            // 导航切换
+            const navToggle = document.getElementById('nav-toggle');
+            const navMenu = document.getElementById('nav-menu');
+
+            if (navToggle && navMenu) {
+                navToggle.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                });
+            }
+
+            // 导航链接点击
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.dataset.section;
+                    showSection(sectionId);
+                    // 更新URL哈希
+                    window.location.hash = sectionId;
+                });
+            });
+
+            // 页脚链接点击
+            document.querySelectorAll('.footer-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('href').substring(1);
+                    showSection(sectionId);
+                    // 更新URL哈希
+                    window.location.hash = sectionId;
+                });
+            });
+
+            // 主页按钮点击（hero区域的按钮）
+            document.querySelectorAll('.hero-actions .btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        const sectionId = href.substring(1);
+                        showSection(sectionId);
+                        window.location.hash = sectionId;
+                    }
+                });
+            });
+
+            // 显示指定区域
+            function showSection(sectionId) {
+                // 隐藏所有区域
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+
+                // 显示目标区域
+                const targetSection = document.getElementById(sectionId + '-section');
+                if (targetSection) {
+                    targetSection.style.display = 'block';
+                    targetSection.classList.add('active');
+
+                    // 滚动到目标区域（平滑滚动）
+                    setTimeout(() => {
+                        try {
+                            targetSection.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start'
+                            });
+                        } catch (error) {
+                            // 如果平滑滚动不支持，使用普通滚动
+                            targetSection.scrollIntoView();
+                        }
+                    }, 100); // 小延迟确保CSS transition完成
+                }
+
+                // 更新导航链接状态
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                const activeLink = document.querySelector('.nav-link[data-section="' + sectionId + '"]');
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+
+                // 移动端：关闭导航菜单
+                if (window.innerWidth <= 992) {
+                    navMenu.classList.remove('active');
+                }
+            }
+
+            // 消息表单提交
+            const messageForm = document.getElementById('message-form');
+            if (messageForm) {
+                messageForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    alert('消息发送功能在静态版本中不可用。请通过联系方式直接联系。');
+                    this.reset();
+                });
+            }
+
+            // 商品按钮点击
+            document.querySelectorAll('.shop-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    alert('咨询功能在静态版本中不可用。请通过联系方式直接联系。');
+                });
+            });
+
+            // 窗口调整大小时关闭移动端导航菜单
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 992) {
+                    navMenu.classList.remove('active');
+                }
+            });
+
+            // 哈希变化处理
+            function handleHashChange() {
+                const hash = window.location.hash.substring(1);
+                if (hash) {
+                    showSection(hash);
+                } else {
+                    // 默认显示主页
+                    showSection('home');
+                }
+            }
+
+            // 监听哈希变化
+            window.addEventListener('hashchange', handleHashChange);
+
+            // 初始哈希处理
+            handleHashChange();
+        });
+    </script>
+</body>
+</html>
