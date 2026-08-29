@@ -1,0 +1,58 @@
+{
+  "name": "exam-formatter",
+  "version": "2.2.0",
+  "description": "试卷排版美化系统 - 标签驱动排版：排版HTML预览、编辑内容按标签分组/新增标签/切分合并、题型分组以标签为准、自定义模板",
+  "type": "web-app",
+  "author": "Claude Code",
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "skill.json",
+    "package.json",
+    "cli.js",
+    "server/index.js",
+    "server/public/index.html",
+    "server/public/style.css",
+    "server/public/app.js",
+    "engine/formatter.js",
+    "engine/docx-parser.js",
+    "engine/helpers.js",
+    "scripts/start.bat",
+    "scripts/create-shortcut.vbs",
+    "skill功能设计与需求",
+    "试卷模板/"
+  ],
+  "requirements": [
+    "Node.js 16+",
+    "npm (docx, express, multer, adm-zip)"
+  ],
+  "features": [
+    "读取更灵活：支持 .docx / .txt / .md 上传与粘贴文本解析",
+    "善于处理不规范文本：内联选项拆分、无分隔符编号、全角半角混用、Tab分隔、①②子题、（一）/第一部分/第1题 大题变体",
+    "统一段落分类器（解析与排版共用规则，输出稳定一致）",
+    "标签系统：解析自动打标签（卷头/卷标题/大题/材料/选择题q-mc/非选择题q-nc/引导句/子题/选项/图题/答案/正文），编辑内容按标签分组展示",
+    "编辑内容：每段可改标签、新增自定义标签、切分（按行拆分）/合并/删除段落，保存/载入编辑JSON（含标签与模板设置）",
+    "题型分组准确：排版以标签为准（不遗漏、不错分），自动补齐第Ⅰ卷/第Ⅱ卷标题，答题卡按大题分组",
+    "排版 HTML 预览：/api/preview 镜像最终 docx 效果（卷头/内容/答题卡/参考答案/图片），所见即所得",
+    "自定义模板：试卷标题/考试信息/第Ⅰ卷与第Ⅱ卷标题（{count}/{points}占位）/答题卡/参考答案/页眉/结束标记/主题色/注意事项，可保存载入模板JSON",
+    "图文对应：纯图片段不产生空段、图片按原比例等比缩放、图片接口 /api/image 供预览显示",
+    "动态计算选择题题量/非选择题总分，无法分类段落按正文兜底输出（不丢失）",
+    "CLI 批量排版：node cli.js -i 输入 -o 输出 -t 高中/地理",
+    "单文件 EXE：内置全部资源与 35 套模板，双击即用",
+    "bat一键启动浏览器 + VBS桌面快捷方式（自定义图标）"
+  ],
+  "usage": {
+    "quickStart": "1. npm install\n2. node server/index.js\n3. 浏览器打开 http://localhost:3000",
+    "recommended": "双击 scripts/start.bat 一键启动，或双击 试卷排版美化系统.exe",
+    "cli": "node cli.js -i 输入.docx -o 输出.docx -t 高中/地理"
+  },
+  "dependencies": {
+    "docx": "^9.6.1",
+    "express": "^4.18.0",
+    "multer": "^1.4.5",
+    "adm-zip": "^0.5.10"
+  },
+  "license": "MIT",
+  "created": "2026-04-27",
+  "updated": "2026-08-29"
+}

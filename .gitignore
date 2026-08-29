@@ -1,0 +1,21 @@
+# ==================== 依赖与运行时目录 ====================
+node_modules/
+_build/node_modules/
+test_format/uploads/*
+!test_format/uploads/.gitkeep
+
+# ==================== 构建产物 / 大文件（EXE 不入库，用 _build/build-exe.js 可自行构建） ====================
+*.exe
+*.blob
+*.cjs
+*.log
+_build/sea-config-*.json
+_build/resume-manifest.generated.js
+
+# ==================== 旧测试产物 ====================
+test_format/test_output.docx
+
+# ==================== 系统/编辑器 ====================
+.DS_Store
+Thumbs.db
+desktop.ini

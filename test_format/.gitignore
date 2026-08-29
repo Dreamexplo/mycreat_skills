@@ -1,0 +1,21 @@
+# 依赖与运行时目录
+node_modules/
+uploads/*
+!uploads/.gitkeep
+
+# 构建产物 / 大文件（EXE 不入库，用 _build/build-exe.js 可自行构建）
+*.exe
+*.blob
+*.cjs
+*.log
+
+# 构建期生成的资源清单（重建 EXE 时自动生成）
+server/sea-manifest.generated.js
+
+# 旧测试产物
+test_output.docx
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+desktop.ini

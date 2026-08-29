@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简约简历生成器 v2 - 词云 · 多版式 · 历史记录</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- 本地库优先，缺失时回退 CDN（离线可用） -->
+    <script>
+        (function () {
+            function injectScript(src, check, done) {
+                if (typeof check === 'function' && check()) { done && done(); return; }
+                var s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = function () { done && done(); };
+                s.onerror = function () { done && done(); };
+                document.head.appendChild(s);
+            }
+            // Font Awesome CSS 本地优先
+            var faTest = document.createElement('link');
+            faTest.rel = 'stylesheet';
+            faTest.href = 'libs/font-awesome/all.min.css';
+            faTest.onerror = function () {
+                var cdn = document.createElement('link');
+                cdn.rel = 'stylesheet';
+                cdn.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
+                document.head.appendChild(cdn);
+            };
+            document.head.appendChild(faTest);
+        })();
+    </script>
+    <script>
+        function loadCdnScript(src) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            document.head.appendChild(s);
+        }
+    </script>
+    <script src="libs/jspdf.umd.min.js" onerror="loadCdnScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')"></script>
+    <script src="libs/html2canvas.min.js" onerror="loadCdnScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js')"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <h1><i class="fas fa-file-alt"></i> 简约简历生成器 <span class="version-badge">v2.4</span></h1>
+            <p class="subtitle">七个职业模板 · 技能词云 · 多套版式 · JSON导入导出 · 历史记录</p>
+        </header>
+
+        <main class="app-main">
+            <div class="app-layout">
+                <!-- 左侧控制面板 -->
+                <aside class="control-panel">
+                    <section class="panel-section">
+                        <h2><i class="fas fa-layer-group"></i> 选择模板</h2>
+                        <div class="template-grid" id="template-selector">
+                            <div class="template-card active" data-template="product-manager">
+                                <div class="template-icon"><i class="fas fa-chart-line"></i></div>
+                                <h3>产品经理</h3><p>强调产品思维、项目管理、数据分析</p>
+                            </div>
+                            <div class="template-card" data-template="content-operation">
+                                <div class="template-icon"><i class="fas fa-pen-nib"></i></div>
+                                <h3>内容运营</h3><p>突出内容策划、用户增长、数据分析</p>
+                            </div>
+                            <div class="template-card" data-template="book-editor">
+                                <div class="template-icon"><i class="fas fa-book-open"></i></div>
+                                <h3>图书编辑与策划</h3><p>专注内容审校、选题策划、出版流程</p>
+                            </div>
+                            <div class="template-card" data-template="game-designer">
+                                <div class="template-icon"><i class="fas fa-gamepad"></i></div>
+                                <h3>游戏策划</h3><p>强调游戏设计、系统规划、玩家心理</p>
+                            </div>
+                            <div class="template-card" data-template="hr">
+                                <div class="template-icon"><i class="fas fa-users"></i></div>
+                                <h3>HR</h3><p>突出人才招聘、组织发展、员工关系</p>
+                            </div>
+                            <div class="template-card" data-template="news-editor">
+                                <div class="template-icon"><i class="fas fa-newspaper"></i></div>
+                                <h3>新闻采编</h3><p>专注采写能力、新闻敏感度、编辑技能</p>
+                            </div>
+                            <div class="template-card" data-template="administrative">
+                                <div class="template-icon"><i class="fas fa-clipboard-list"></i></div>
+                                <h3>综合行政事务</h3><p>强调协调能力、办公管理、事务处理</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <h2><i class="fas fa-edit"></i> 编辑内容</h2>
+                        <div class="form-group">
+                            <label for="resume-title">简历标题</label>
+                            <input type="text" id="resume-title" placeholder="例如：高级产品经理简历">
+                        </div>
+                        <div class="form-group">
+                            <label for="personal-info">个人信息</label>
+                            <textarea id="personal-info" rows="2" placeholder="姓名、电话、邮箱、地址等，每行一条：标签: 内容"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="personal-statement">个人宣言</label>
+                            <textarea id="personal-statement" rows="2" placeholder="一段简短的个人宣言或职业目标描述"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="photo-upload">个人照片</label>
+                            <div class="photo-upload-container">
+                                <input type="file" id="photo-upload" accept="image/*" class="photo-upload-input">
+                                <label for="photo-upload" class="photo-upload-label"><i class="fas fa-camera"></i> 选择照片</label>
+                                <div class="photo-preview" id="photo-preview">
+                                    <div class="photo-placeholder"><i class="fas fa-user-circle"></i><span>暂无照片</span></div>
+                                </div>
+                                <div class="photo-hint">建议尺寸：35×45mm (413×531像素)，大小不超过2MB</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="work-experience">工作经历</label>
+                            <textarea id="work-experience" rows="4" placeholder="按时间倒序列出工作经历，每段空行分隔。支持 **加粗**、- 项目符号"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="campus-experience">在校经历</label>
+                            <textarea id="campus-experience" rows="3" placeholder="学生会、社团、项目实践、实习、竞赛等校园经历"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="education">教育背景</label>
+                            <textarea id="education" rows="3" placeholder="学历、专业、毕业院校，每段空行分隔"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="skills">专业技能</label>
+                            <textarea id="skills" rows="3" placeholder="用逗号/顿号分隔技能，如：产品规划、数据分析、Axure"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="additional-info">附加信息</label>
+                            <textarea id="additional-info" rows="3" placeholder="项目经历、证书、语言能力等，每行一条"></textarea>
+                        </div>
+                        <div class="form-group custom-sections-container">
+                            <label>自定义区块</label>
+                            <div id="custom-sections-list"></div>
+                            <button type="button" id="add-custom-section" class="btn btn-outline add-custom-section-btn">
+                                <i class="fas fa-plus"></i> 添加新区块
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <h2><i class="fas fa-palette"></i> 版式设置</h2>
+                        <div class="form-group">
+                            <label for="theme-select">配色主题</label>
+                            <select id="theme-select" class="font-select">
+                                <option value="blue" selected>经典蓝</option>
+                                <option value="navy">深蓝商务</option>
+                                <option value="gray">极简灰</option>
+                                <option value="orange">活力橙</option>
+                                <option value="green">清新绿</option>
+                                <option value="purple">优雅紫</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="two-column-check"> 双栏版式（技能栏在左侧）
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="skill-mode-select">技能展示</label>
+                            <select id="skill-mode-select" class="font-select">
+                                <option value="tags" selected>标签式</option>
+                                <option value="wordcloud">词云式</option>
+                                <option value="both">标签 + 词云（同时展示）</option>
+                            </select>
+                            <div class="font-size-hint">词云以紧凑字号突出核心技能；"同时展示"两者并排显示</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="font-family-select">字体选择</label>
+                            <select id="font-family-select" class="font-select">
+                                <option value="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif">默认字体</option>
+                                <option value="'Microsoft YaHei', '微软雅黑', sans-serif">微软雅黑</option>
+                                <option value="'SimSun', '宋体', serif">宋体</option>
+                                <option value="'SimHei', '黑体', sans-serif">黑体</option>
+                                <option value="'KaiTi', '楷体', serif">楷体</option>
+                                <option value="'FangSong', '仿宋', serif">仿宋</option>
+                                <option value="'Arial', sans-serif">Arial</option>
+                                <option value="'Times New Roman', serif">Times New Roman</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="font-size-select">字号设置</label>
+                            <select id="font-size-select" class="font-select">
+                                <option value="small">较小</option>
+                                <option value="medium" selected>标准</option>
+                                <option value="large">较大</option>
+                                <option value="x-large">特大</option>
+                            </select>
+                            <div class="font-size-hint" id="font-size-hint">标准大小（约12-14px正文）</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="line-height-select">行距设置</label>
+                            <select id="line-height-select" class="font-select">
+                                <option value="1.0">紧凑 (1.0)</option>
+                                <option value="1.2" selected>标准 (1.2)</option>
+                                <option value="1.5">宽松 (1.5)</option>
+                                <option value="1.8">宽裕 (1.8)</option>
+                            </select>
+                        </div>
+                        <button type="button" id="reset-typography" class="btn btn-outline">
+                            <i class="fas fa-undo"></i> 重置排版设置
+                        </button>
+                        <button type="button" id="section-manager-btn" class="btn btn-outline section-manager-btn">
+                            <i class="fas fa-list-ul"></i> 区块管理（显示/改名/排序）
+                        </button>
+                    </section>
+
+                    <section class="panel-section">
+                        <h2><i class="fas fa-download"></i> 导出选项</h2>
+                        <div class="action-buttons">
+                            <button type="button" id="preview-btn" class="btn btn-secondary"><i class="fas fa-eye"></i> 预览简历</button>
+                            <button type="button" id="download-pdf-btn" class="btn btn-primary"><i class="fas fa-file-pdf"></i> 下载PDF</button>
+                            <button type="button" id="download-png-btn" class="btn btn-secondary"><i class="fas fa-image"></i> 导出PNG</button>
+                            <button type="button" id="load-example-btn" class="btn btn-outline"><i class="fas fa-magic"></i> 加载示例</button>
+                            <button type="button" id="upload-resume-btn" class="btn btn-outline"><i class="fas fa-upload"></i> 上传简历</button>
+                            <input type="file" id="resume-upload" accept=".txt,.md,.json" class="file-upload-hidden" aria-label="上传简历文件" title="支持TXT/MD/JSON格式">
+                            <button type="button" id="reset-btn" class="btn btn-outline"><i class="fas fa-redo"></i> 重置内容</button>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <h2><i class="fas fa-save"></i> 保存 / 历史</h2>
+                        <div class="form-group save-json-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-photo-check"> 导出JSON时包含照片
+                            </label>
+                        </div>
+                        <div class="action-buttons">
+                            <button id="export-json-btn" class="btn btn-primary"><i class="fas fa-file-export"></i> 导出JSON</button>
+                            <button id="import-json-btn" class="btn btn-outline"><i class="fas fa-file-import"></i> 导入JSON</button>
+                            <input type="file" id="import-json-input" class="file-upload-hidden" accept="application/json">
+                            <button id="history-btn" class="btn btn-secondary"><i class="fas fa-history"></i> 编辑历史</button>
+                            <button id="export-history-btn" class="btn btn-outline"><i class="fas fa-file-export"></i> 历史导出</button>
+                        </div>
+                        <div class="save-hint">编辑内容每 4 秒自动保存一次历史快照（最多60条）</div>
+                    </section>
+                </aside>
+
+                <!-- 右侧简历预览 -->
+                <section class="resume-preview">
+                    <div class="preview-header">
+                        <h2><i class="fas fa-file-contract"></i> 简历预览</h2>
+                        <div class="preview-controls">
+                            <button type="button" id="zoom-in" class="icon-btn" title="放大预览"><i class="fas fa-search-plus"></i></button>
+                            <button type="button" id="zoom-out" class="icon-btn" title="缩小预览"><i class="fas fa-search-minus"></i></button>
+                            <button type="button" id="fullscreen" class="icon-btn" title="全屏预览"><i class="fas fa-expand"></i></button>
+                        </div>
+                    </div>
+                    <div class="preview-container">
+                        <div class="resume-paper" id="resume-content">
+                            <div class="resume-header">
+                                <div class="resume-header-info">
+                                    <h1 class="resume-name">张明</h1>
+                                    <h2 class="resume-title">高级产品经理</h2>
+                                    <div class="contact-info">
+                                        <span>138-0013-8000</span>
+                                        <span>zhangming@example.com</span>
+                                        <span>北京市海淀区</span>
+                                    </div>
+                                </div>
+                                <div class="resume-header-photo">
+                                    <div class="photo-placeholder-icon">
+                                        <svg class="user-placeholder-svg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="14" fill="currentColor"/><path d="M12 58c2-15 10-22 20-22s18 7 20 22z" fill="currentColor"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="preview-footer">
+                        <p>提示：编辑左侧表单实时更新；Ctrl+P 下载PDF，Ctrl+S 保存JSON</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>简约简历生成器 v2.4 &copy; 2026 | 基于794×1123像素最佳排版设计 | 三模式图标 · 区块独立样式 · 词云 · JSON · 历史记录</p>
+        </footer>
+    </div>
+
+    <!-- 全屏预览模态框 -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>全屏预览</h2>
+                <button type="button" class="close-modal" title="关闭预览">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-preview"></div>
+        </div>
+    </div>
+
+    <!-- 区块管理模态框 -->
+    <div id="section-manager-modal" class="modal">
+        <div class="modal-content modal-content-small">
+            <div class="modal-header">
+                <h2>区块管理</h2>
+                <button type="button" class="close-modal" id="close-section-manager" title="关闭">&times;</button>
+            </div>
+            <div class="modal-body modal-body-panel">
+                <p class="panel-tip">勾选"显示"控制可见性；可修改区块标题；<strong>点图标按钮</strong>选择标题前图标（经典 SVG / 符号 / 自定义字符 / 上传图片 / 无）；<strong>点 Aa 按钮</strong>单独调整该区块的字体/字号/标题颜色/分割线（样式·颜色·粗细）/图标颜色与大小；左/右列决定双栏位置；自定义区块可切换列表/时间线/网格/纯文本版式；<strong>拖动 ⠿ 手柄调整排版顺序</strong>。</p>
+                <div id="section-manager-list"></div>
+                <div class="sm-contact-block">
+                    <h4><i class="fas fa-address-card"></i> 联系方式图标</h4>
+                    <div id="sm-contact-icons"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史记录模态框 -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content modal-content-small">
+            <div class="modal-header">
+                <h2>编辑历史</h2>
+                <button type="button" class="close-modal" id="close-history" title="关闭">&times;</button>
+            </div>
+            <div class="modal-body modal-body-panel">
+                <div class="history-toolbar">
+                    <button type="button" id="import-history-btn" class="btn-mini">导入历史JSON</button>
+                    <input type="file" id="import-history-input" class="file-upload-hidden" accept="application/json">
+                    <button type="button" id="clear-history-btn" class="btn-mini btn-mini-danger">清空历史</button>
+                </div>
+                <div id="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="examples.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

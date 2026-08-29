@@ -1,0 +1,20 @@
+{
+  "name": "exam-formatter",
+  "version": "2.0.0",
+  "description": "试卷排版美化系统 - 将教师Word/文本试卷按学科模板排版美化（支持在线编辑、CLI批量、单文件EXE）",
+  "main": "server/index.js",
+  "bin": {
+    "exam-format": "cli.js"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "cli": "node cli.js",
+    "build-exe": "node ../../_build/build-exe.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.10",
+    "docx": "^9.6.1",
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

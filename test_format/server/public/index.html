@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>试卷排版美化系统 v2.2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- 顶部标题 -->
+    <header class="app-header">
+      <h1>📄 试卷排版美化系统 <span class="ver-badge">v2.2</span></h1>
+      <p class="subtitle">上传 / 粘贴 → 标签编辑 → 排版预览 → 下载（题型分组以标签为准，支持自定义模板）</p>
+    </header>
+
+    <!-- 主工作区 -->
+    <main class="main-content">
+      <!-- 左侧：上传与配置 -->
+      <aside class="sidebar">
+        <section class="card upload-card">
+          <h2>上传文档</h2>
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">⬆</div>
+            <p class="upload-text">点击或拖拽 .docx / .txt 文件到此处</p>
+            <p class="upload-hint">支持教师编写的 Word 试卷或纯文本试卷</p>
+            <input type="file" id="fileInput" accept=".docx,.txt,.md" hidden>
+          </div>
+          <div id="fileInfo" class="file-info hidden">
+            <span class="file-name" id="fileName"></span>
+            <span class="file-size" id="fileSize"></span>
+          </div>
+
+          <div class="paste-toggle" id="pasteToggle">✏️ 或粘贴文本直接解析 <span class="caret">▾</span></div>
+          <div id="pasteBox" class="paste-box hidden">
+            <textarea id="pasteText" rows="6" placeholder="将试卷文字粘贴到这里（题号、选项、材料、答案均可）"></textarea>
+            <button id="parsePasteBtn" class="btn btn-mini-inline">解析粘贴文本</button>
+          </div>
+        </section>
+
+        <section class="card template-card">
+          <h2>选择模板</h2>
+          <div class="template-selector">
+            <select id="templateSelect" disabled>
+              <option value="">— 请先上传文档 —</option>
+            </select>
+            <p class="template-hint" id="templateHint">选择学段和学科对应的排版模板</p>
+          </div>
+        </section>
+
+        <!-- 自定义模板设置（基于标签系统生效） -->
+        <section class="card template-custom-card">
+          <h2>自定义模板设置</h2>
+          <div class="tmpl-row"><label>试卷标题</label><input id="tmpl-title" type="text" placeholder="空=“{学科}试卷”"></div>
+          <div class="tmpl-row"><label>考试信息行</label><input id="tmpl-info" type="text" placeholder="空=默认占位"></div>
+          <div class="tmpl-row"><label>第Ⅰ卷标题</label><input id="tmpl-part1" type="text" placeholder="空=自动（可用 {count}）"></div>
+          <div class="tmpl-row"><label>第Ⅱ卷标题</label><input id="tmpl-part2" type="text" placeholder="空=自动（可用 {points}）"></div>
+          <div class="tmpl-row"><label>答题卡标题</label><input id="tmpl-cardTitle" type="text" placeholder="空=“答 题 卡”"></div>
+          <div class="tmpl-row"><label>参考答案标题</label><input id="tmpl-answerTitle" type="text" placeholder="空=“参考答案与评分标准”"></div>
+          <div class="tmpl-row"><label>主题色</label><input id="tmpl-theme" type="color" value="#2B579A"></div>
+          <div class="tmpl-row tmpl-checks">
+            <label class="tmpl-check"><input id="tmpl-showCard" type="checkbox" checked> 答题卡</label>
+            <label class="tmpl-check"><input id="tmpl-showAnswer" type="checkbox" checked> 参考答案</label>
+            <label class="tmpl-check"><input id="tmpl-showHeader" type="checkbox" checked> 页眉</label>
+            <label class="tmpl-check"><input id="tmpl-endMark" type="checkbox" checked> 结束标记</label>
+          </div>
+          <div class="tmpl-row"><label>注意事项</label><textarea id="tmpl-notices" rows="3" placeholder="每行一条，空=默认四条"></textarea></div>
+          <div class="tmpl-actions">
+            <button id="tmplSaveBtn" class="btn btn-mini-inline">💾 保存模板JSON</button>
+            <button id="tmplLoadBtn" class="btn btn-mini-inline">📂 载入模板JSON</button>
+            <input type="file" id="tmplLoadInput" accept="application/json" hidden>
+            <button id="tmplResetBtn" class="btn btn-mini-inline">恢复默认</button>
+          </div>
+          <p class="template-hint">自定义模板 = 这里的版式参数 + 编辑内容里的标签系统（改标签、切分、自定义标签）</p>
+        </section>
+
+        <section class="card actions-card">
+          <button id="formatBtn" class="btn btn-primary" disabled>
+            <span class="btn-icon">✨</span> 开始排版
+          </button>
+          <button id="downloadBtn" class="btn btn-secondary hidden">
+            <span class="btn-icon">⬇</span> 下载排版文档
+          </button>
+          <button id="saveEditBtn" class="btn btn-secondary" disabled title="保存编辑内容JSON">
+            💾 保存编辑JSON
+          </button>
+          <button id="loadEditBtn" class="btn btn-secondary" disabled title="载入编辑内容JSON">
+            📂 载入编辑JSON
+          </button>
+          <input type="file" id="loadEditInput" accept="application/json" hidden>
+        </section>
+
+        <section class="card status-card">
+          <h2>处理状态</h2>
+          <div class="status-log" id="statusLog">
+            <p class="status-item idle">等待上传文档...</p>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 右侧：预览区 -->
+      <section class="preview-area">
+        <div class="preview-header">
+          <h2>文档预览</h2>
+          <div class="preview-tabs">
+            <button class="tab active" data-tab="parsed">解析内容</button>
+            <button class="tab" data-tab="edit">编辑内容</button>
+            <button class="tab" data-tab="preview">排版预览</button>
+            <button class="tab" data-tab="images">图片资源</button>
+            <button class="tab" data-tab="structure">文档结构</button>
+          </div>
+        </div>
+        <div class="preview-content" id="previewContent">
+          <div class="preview-placeholder">
+            <div class="placeholder-icon">📝</div>
+            <p>上传 Word / 文本试卷或粘贴内容后，这里将显示解析结果</p>
+            <p class="placeholder-hint">「编辑内容」按标签分组可改标签/切分/新增标签；「排版预览」镜像最终 docx 效果</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "name": "resume-builder",
+  "version": "2.4.0",
+  "description": "简约简历生成器 - 区块独立样式（字体/字号/颜色/分割线/图标颜色大小）、三模式图标、联系方式每栏配图标、标签+词云、拖动排序、JSON导入导出",
+  "type": "web-application",
+  "author": "Resume Builder Team",
+  "files": [
+    "index.html",
+    "style.css",
+    "script.js",
+    "examples.js",
+    "使用教程.md",
+    "libs/"
+  ],
+  "requirements": [
+    "现代浏览器（Chrome 90+、Firefox 88+、Safari 14+）",
+    "可选联网（本地库已内置，离线可用；缺失时回退CDN）"
+  ],
+  "features": [
+    "七个职业模板（产品经理、内容运营、图书编辑、游戏策划、HR、新闻采编、行政事务）",
+    "技能展示三模式：标签式 / 词云式 / 标签+词云同时展示",
+    "词云紧凑美观：小字号螺旋布局、柔和配色",
+    "六套配色主题 + 单栏/双栏版式（区块可指定左/右列）",
+    "精细区块版式：自定义区块可选 列表/时间线/网格/纯文本 四种布局与图标",
+    "区块管理：显示/隐藏、改名、左/右列、**拖动 ⠿ 手柄调整排版顺序**（或 ↑↓ 按钮）",
+    "图标系统（不依赖图标字体）：区块标题与联系方式每栏均可配图标——经典SVG图标库（学士帽/公文包/电话/邮件/地址/人物/星标/爱心/书籍/奖牌/荣誉/目标/图表/创意/绿叶/地球/盾牌/沟通/链接/笔/相机 21 个）/ 通用符号 / 自定义字符 / 上传图片（自动缩放到96px）/ 无",
+    "联系方式每栏（如邮箱、电话）按行标签自动配经典图标，可单独预置/自定义/取消/恢复默认",
+    "区块独立样式：每个区块可单独调整 字体（8种）/字号（更小~更大）/标题颜色/分割线（实线·虚线·点线·无 + 颜色 + 粗细）/图标颜色与大小，超出模板预置可逐块覆盖，全部可恢复默认",
+    "灵活编辑：**加粗**、- 项目符号、## 小标题；自定义区块",
+    "完整 JSON 导入导出（可选包含照片，旧版自动迁移）",
+    "编辑历史：自动快照、恢复、删除、历史 JSON 导入导出",
+    "多格式导出：PDF（自动分页）/ PNG / JSON / 打印",
+    "本地库（jsPDF、html2canvas、Font Awesome）离线可用",
+    "实时编辑与预览、本地数据自动保存（localStorage）",
+    "单文件 EXE 打包版：双击启动并自动打开浏览器"
+  ],
+  "usage": {
+    "quickStart": "双击index.html文件即可在浏览器中运行（或双击 简历生成器.exe）",
+    "advanced": "可使用本地服务器（python -m http.server 8000）获得更好体验"
+  },
+  "dependencies": [
+    {
+      "name": "jsPDF",
+      "local": "libs/jspdf.umd.min.js",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+      "usage": "PDF生成"
+    },
+    {
+      "name": "html2canvas",
+      "local": "libs/html2canvas.min.js",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+      "usage": "HTML转Canvas"
+    },
+    {
+      "name": "Font Awesome",
+      "local": "libs/font-awesome/all.min.css",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "usage": "图标字体"
+    }
+  ],
+  "license": "仅供学习和参考使用，可自由修改和分发",
+  "created": "2026-04-06",
+  "updated": "2026-08-29"
+}
