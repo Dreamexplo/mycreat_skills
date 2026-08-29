@@ -1,0 +1,47 @@
+{
+  "name": "personal-homepage-builder",
+  "version": "1.0.0",
+  "description": "个人主页生成器 - 可高度自定义的个人主页/作品集制作工具",
+  "type": "web-application",
+  "author": "Personal Homepage Builder Team",
+  "files": [
+    "mainpage.html",
+    "mainpage.css",
+    "mainpage.js",
+    "example-config.json",
+    "personal-homepage-static.html",
+    "personal-homepage-static1.html",
+    "README.md",
+    "使用教程.md"
+  ],
+  "requirements": [
+    "现代浏览器（Chrome 90+、Firefox 88+、Safari 14+）",
+    "网络连接（用于加载Font Awesome图标）"
+  ],
+  "features": [
+    "五种主题（浅色、深色、游戏漫画、自然绿色、海洋蓝色）",
+    "实时配置面板",
+    "静态HTML导出",
+    "响应式设计",
+    "本地配置保存（localStorage）",
+    "社交链接自动生成",
+    "技能展示系统",
+    "项目作品展示",
+    "工作经历时间线",
+    "教育背景展示"
+  ],
+  "usage": {
+    "quickStart": "双击mainpage.html文件即可在浏览器中运行",
+    "recommended": "建议使用本地服务器（python -m http.server 8000）避免CORS限制"
+  },
+  "dependencies": [
+    {
+      "name": "Font Awesome",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "usage": "图标字体"
+    }
+  ],
+  "license": "仅供学习和参考使用，可自由修改和分发",
+  "created": "2026-04-06",
+  "updated": "2026-04-06"
+}
