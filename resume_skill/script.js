@@ -308,7 +308,7 @@ function renderPersonalItemsEditor() {
 }
 
 /* ---------------- 当前状态 ---------------- */
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 
 function defaultResumeData() {
   return {
@@ -321,7 +321,8 @@ function defaultResumeData() {
     campusExperience: '清华大学学生创新中心 · 项目负责人\n2016年9月 - 2018年6月 · 北京\n• 带领5人团队开发校园社交产品，用户覆盖全校30%学生\n• 通过用户调研和数据分析，优化产品功能，日活提升40%\n• 获得校级创新创业大赛一等奖',
     additionalInfo: '• 专利：一种基于用户行为的产品推荐方法（专利号：CN2020XXXXXXX）\n• 语言能力：英语（专业八级）、日语（N2）\n• 证书：PMP项目管理专业人士认证、NPDP产品经理认证',
     photo: null,
-    customSections: []
+    customSections: [],
+    skillCloud: { words: [] }   // 词云逐词配置：{text, x, y(0~1比例), size(px), color, font}
   };
 }
 
@@ -420,6 +421,13 @@ const elements = {
   themeSelect: document.getElementById('theme-select'),
   twoColumnCheck: document.getElementById('two-column-check'),
   skillModeSelect: document.getElementById('skill-mode-select'),
+  cloudEditBtn: document.getElementById('cloud-edit-btn'),
+  cloudEditorModal: document.getElementById('cloud-editor-modal'),
+  cloudEditorList: document.getElementById('cloud-editor-list'),
+  closeCloudEditor: document.getElementById('close-cloud-editor'),
+  addCloudWordBtn: document.getElementById('add-cloud-word-btn'),
+  cloudWordInput: document.getElementById('cloud-word-input'),
+  resetCloudLayoutBtn: document.getElementById('reset-cloud-layout-btn'),
   sectionManagerBtn: document.getElementById('section-manager-btn'),
   sectionManagerModal: document.getElementById('section-manager-modal'),
   sectionManagerList: document.getElementById('section-manager-list'),
@@ -638,13 +646,58 @@ function tokenWeight(tok) {
   return 5;
 }
 
-function renderWordCloud(canvas, tokens, theme) {
+/* ---------------- 词云：逐词可编辑（位置/字号/颜色/字体） ---------------- */
+
+/** 确定性字符串散列（用于有机抖动，保证同一内容布局稳定） */
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function getSkillCloud() {
+  const d = currentState.resumeData;
+  if (!d.skillCloud || !Array.isArray(d.skillCloud.words)) d.skillCloud = { words: [] };
+  return d.skillCloud;
+}
+
+/** 技能文本 → 词云词表（保留已手动设置的 位置/字号/颜色/字体） */
+function syncSkillCloudFromText(text) {
+  const cloud = getSkillCloud();
+  const tokens = skillTokens(text);
+  const byText = {};
+  cloud.words.forEach(w => { if (w && w.text) byText[w.text] = w; });
+  cloud.words = tokens.map(tok => {
+    const ex = byText[tok];
+    if (ex) return ex;
+    return { text: tok, x: null, y: null, size: 0, color: '', font: '' };
+  });
+  return cloud.words;
+}
+
+function cloudWordSize(word, sizeScale) {
+  const base = word.size > 0 ? word.size : (10 + tokenWeight(word.text) * 2.4);
+  return Math.max(9, Math.round(base * (sizeScale || 1) * 10) / 10);
+}
+function cloudWordColor(word, palette, idx) {
+  return word.color || palette[(idx + tokenWeight(word.text)) % palette.length];
+}
+function cloudWordFont(word, baseFont) {
+  return word.font || baseFont;
+}
+function cloudPalette(theme) {
+  return [theme.tag, shade(theme.tag, 34), shade(theme.tag, 64), shade(theme.tag, 96), '#6b7280'];
+}
+
+/** 词云渲染：内嵌透明背景 + 云状有机排布 + 逐词配置；记录命中区供拖拽/编辑 */
+let cloudHitMap = [];
+
+function renderWordCloud(canvas, words, theme, opts = {}) {
   const W = canvas.width, H = canvas.height;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, W, H);
-  if (!tokens.length) {
+  cloudHitMap = [];
+  if (!words || !words.length) {
     ctx.fillStyle = '#9ca3af';
     ctx.font = '14px "Microsoft YaHei", sans-serif';
     ctx.textAlign = 'center';
@@ -652,81 +705,281 @@ function renderWordCloud(canvas, tokens, theme) {
     return;
   }
 
-  const weights = tokens.map(tokenWeight);
-  const maxW = Math.max(...weights, 1);
-  // 柔和配色：主题色 → 浅色渐变 + 中性灰，字号紧凑美观（10~22px）
-  const palette = [
-    theme.tag,
-    shade(theme.tag, 34),
-    shade(theme.tag, 64),
-    shade(theme.tag, 96),
-    '#6b7280'
-  ];
-  const placed = [];
-  const grid = new Map();
+  const sizeScale = opts.sizeScale || 1;
+  const baseFont = opts.baseFont || '"Microsoft YaHei","SimHei",sans-serif';
+  const palette = cloudPalette(theme);
+
   const cell = 6;
+  const grid = new Map();
   const key = (gx, gy) => gx + ',' + gy;
-
-  function collides(x, y, w, h) {
-    const x0 = Math.floor(x / cell), y0 = Math.floor(y / cell);
-    const x1 = Math.floor((x + w) / cell), y1 = Math.floor((y + h) / cell);
-    for (let gx = x0; gx <= x1; gx++) {
-      for (let gy = y0; gy <= y1; gy++) {
+  const collides = (x, y, w, h) => {
+    for (let gx = Math.floor(x / cell); gx <= Math.floor((x + w) / cell); gx++)
+      for (let gy = Math.floor(y / cell); gy <= Math.floor((y + h) / cell); gy++)
         if (grid.has(key(gx, gy))) return true;
-      }
-    }
     return false;
-  }
-  function occupy(x, y, w, h) {
-    const x0 = Math.floor(x / cell), y0 = Math.floor(y / cell);
-    const x1 = Math.floor((x + w) / cell), y1 = Math.floor((y + h) / cell);
-    for (let gx = x0; gx <= x1; gx++)
-      for (let gy = y0; gy <= y1; gy++) grid.set(key(gx, gy), true);
-  }
+  };
+  const occupy = (x, y, w, h) => {
+    for (let gx = Math.floor(x / cell); gx <= Math.floor((x + w) / cell); gx++)
+      for (let gy = Math.floor(y / cell); gy <= Math.floor((y + h) / cell); gy++)
+        grid.set(key(gx, gy), true);
+  };
 
-  // 按权重降序放置（更重要的词居中）
-  const order = tokens.map((_, i) => i).sort((a, b) => weights[b] - weights[a]);
+  const metas = words.map((word, idx) => {
+    const fs = cloudWordSize(word, sizeScale);
+    const font = cloudWordFont(word, baseFont);
+    ctx.font = `600 ${fs}px ${font}`;
+    return {
+      word, idx, fs, font, color: cloudWordColor(word, palette, idx),
+      tw: ctx.measureText(word.text).width + 12, th: fs + 8
+    };
+  });
 
-  order.forEach((idx) => {
-    const tok = tokens[idx];
-    const fs = Math.round((10 + weights[idx] * 2.4) * 10) / 10; // 10~22px
-    ctx.font = `600 ${fs}px "Microsoft YaHei","SimHei",sans-serif`;
-    const tw = ctx.measureText(tok).width + 12;
-    const th = fs + 7;
+  // 手动词先占位
+  const manual = metas.filter(m => m.word.x != null && m.word.y != null);
+  manual.forEach(m => occupy(m.word.x * W - 2, m.word.y * H - 2, m.tw + 4, m.th + 4));
 
-    let placedOk = false;
-    const cx = W / 2, cy = H / 2;
-    for (let i = 0; i < 4000; i++) {
-      const ang = i * 0.32;
-      const rad = 2.6 * ang;
-      const x = cx + Math.cos(ang) * rad - tw / 2;
-      const y = cy + Math.sin(ang) * rad - th / 2;
-      if (x < 6 || y < 6 || x + tw > W - 6 || y + th > H - 6) continue;
-      if (!collides(x, y, tw, th)) {
-        ctx.fillStyle = palette[(idx + weights[idx]) % palette.length];
-        ctx.fillText(tok, x + 6, y + fs + 1);
-        placed.push({ x, y, w: tw, h: th });
-        occupy(x, y, tw, th);
-        placedOk = true;
-        break;
-      }
+  // 自动词：按字号降序，螺旋 + 有机抖动（云状）
+  const auto = metas.filter(m => m.word.x == null || m.word.y == null)
+    .sort((a, b) => b.fs - a.fs);
+  const cx = W / 2, cy = H / 2;
+  auto.forEach(m => {
+    const hsh = hashStr(m.word.text);
+    let ok = false;
+    for (let i = 0; i < 5000 && !ok; i++) {
+      const ang = i * 0.31 + (hsh % 7) * 0.13;
+      const rad = 2.5 * ang + (hsh % 13);
+      const x = cx + Math.cos(ang) * rad - m.tw / 2 + ((hsh % 5) - 2);
+      const y = cy + Math.sin(ang) * rad - m.th / 2 + (((hsh >> 3) % 5) - 2);
+      if (x < 4 || y < 4 || x + m.tw > W - 4 || y + m.th > H - 4) continue;
+      if (!collides(x, y, m.tw, m.th)) { occupy(x, y, m.tw, m.th); m.px = x; m.py = y; ok = true; }
     }
-    if (!placedOk) {
-      let y = 8;
-      let found = false;
-      for (; y < H - th && !found; y += th) {
-        for (let x = 8; x + tw < W - 8 && !found; x += 8) {
-          if (!collides(x, y, tw, th)) {
-            ctx.fillStyle = palette[(idx + weights[idx]) % palette.length];
-            ctx.fillText(tok, x + 6, y + fs + 1);
-            placed.push({ x, y, w: tw, h: th });
-            occupy(x, y, tw, th);
-            found = true;
-          }
+    if (!ok) {
+      for (let y = 6; y < H - m.th && !ok; y += m.th) {
+        for (let x = 6; x + m.tw < W - 6 && !ok; x += 8) {
+          if (!collides(x, y, m.tw, m.th)) { occupy(x, y, m.tw, m.th); m.px = x; m.py = y; ok = true; }
         }
       }
+      if (!ok) { m.px = 6; m.py = 6; }
     }
   });
+
+  // 绘制
+  metas.forEach(m => {
+    let x, y;
+    if (m.word.x != null && m.word.y != null) { x = m.word.x * W; y = m.word.y * H; }
+    else { x = m.px; y = m.py; }
+    ctx.fillStyle = m.color;
+    ctx.font = `600 ${m.fs}px ${m.font}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(m.word.text, x + 6, y + m.fs + 1);
+    cloudHitMap.push({ text: m.word.text, x, y, w: m.tw, h: m.th, fs: m.fs });
+  });
+}
+
+function cloudHitTest(x, y) {
+  for (const r of cloudHitMap) {
+    if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r;
+  }
+  return null;
+}
+
+/** 画布坐标换算（考虑预览缩放） */
+function canvasPoint(canvas, clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const sx = canvas.width / (rect.width || 1);
+  const sy = canvas.height / (rect.height || 1);
+  return { x: (clientX - rect.left) * sx, y: (clientY - rect.top) * sy };
+}
+
+/** 词云交互：拖动单个词调整位置（内嵌于页面，无需弹窗） */
+function attachCloudInteractions(canvas, words) {
+  if (!canvas || canvas.dataset.cloudBound) return;
+  canvas.dataset.cloudBound = '1';
+  canvas.classList.add('cloud-grab');
+
+  let dragWord = null, moved = false;
+
+  canvas.addEventListener('pointerdown', e => {
+    const p = canvasPoint(canvas, e.clientX, e.clientY);
+    const hit = cloudHitTest(p.x, p.y);
+    dragWord = hit ? (words.find(w => w.text === hit.text) || null) : null;
+    moved = false;
+    if (dragWord && canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!dragWord) return;
+    moved = true;
+    const p = canvasPoint(canvas, e.clientX, e.clientY);
+    dragWord.x = Math.max(0, Math.min(1, p.x / canvas.width));
+    dragWord.y = Math.max(0, Math.min(1, p.y / canvas.height));
+    // 拖拽中轻量重绘：仅移动当前词，其余保持原布局
+    const hit = cloudHitMap.find(r => r.text === dragWord.text);
+    if (hit) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const theme = resumeThemes[currentState.layout.theme] || resumeThemes.blue;
+      const palette = cloudPalette(theme);
+      const secStyle = getSectionStyle('skills');
+      const baseFont = secStyle.font || currentState.typography.fontFamily || '"Microsoft YaHei","SimHei",sans-serif';
+      const sizeScale = (currentState.typography.fontSizeMultiplier || 1) * ((secStyle && secStyle.size) || 1);
+      words.forEach(w => {
+        const r2 = cloudHitMap.find(rr => rr.text === w.text);
+        if (!r2) return;
+        let x = r2.x, y = r2.y;
+        if (w === dragWord) { x = p.x - r2.w / 2; y = p.y - r2.h / 2; }
+        const fs = r2.fs;
+        ctx.fillStyle = cloudWordColor(w, palette, words.indexOf(w));
+        ctx.font = `600 ${fs}px ${cloudWordFont(w, baseFont)}`;
+        ctx.fillText(w.text, x + 6, y + fs + 1);
+        if (w === dragWord) { r2.x = x; r2.y = y; }
+      });
+      updateZoom();
+    }
+  });
+
+  const endDrag = () => {
+    if (dragWord && !moved) {
+      showNotification('拖动词块调整位置；更多选项见「编辑词云」面板', 'info');
+    }
+    if (dragWord && moved) {
+      // 拖拽结束：重新布局收尾（自动词围绕新位置重排）
+      const theme = resumeThemes[currentState.layout.theme] || resumeThemes.blue;
+      const secStyle = getSectionStyle('skills');
+      const baseFont = secStyle.font || currentState.typography.fontFamily || '"Microsoft YaHei","SimHei",sans-serif';
+      const sizeScale = (currentState.typography.fontSizeMultiplier || 1) * ((secStyle && secStyle.size) || 1);
+      renderWordCloud(canvas, words, theme, { baseFont, sizeScale });
+    }
+    dragWord = null;
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', () => { dragWord = null; });
+}
+
+/** 提交词云面板编辑 */
+function commitCloudWords() {
+  const list = elements.cloudEditorList;
+  if (!list) return;
+  const cloud = getSkillCloud();
+  const words = [];
+  list.querySelectorAll('.cw-row').forEach(row => {
+    const text = (row.querySelector('.cw-text') ? row.querySelector('.cw-text').textContent : '').trim();
+    if (!text) return;
+    const sizeSel = row.querySelector('.cw-size');
+    const colorInp = row.querySelector('.cw-color');
+    const fontSel = row.querySelector('.cw-font');
+    const xInp = row.querySelector('.cw-x');
+    const yInp = row.querySelector('.cw-y');
+    const xv = parseFloat(xInp.value), yv = parseFloat(yInp.value);
+    words.push({
+      text,
+      x: (xInp.value !== '' && !isNaN(xv)) ? Math.max(0, Math.min(100, xv)) / 100 : null,
+      y: (yInp.value !== '' && !isNaN(yv)) ? Math.max(0, Math.min(100, yv)) / 100 : null,
+      size: parseInt(sizeSel.value, 10) || 0,
+      color: colorInp.dataset.set ? colorInp.value : '',
+      font: fontSel.value || ''
+    });
+  });
+  cloud.words = words;
+  updateResumePreview();
+}
+
+function renderCloudEditor() {
+  const list = elements.cloudEditorList;
+  if (!list) return;
+  const words = getSkillCloud().words;
+  list.innerHTML = '';
+  const fontOpts = FONT_CHOICES.map(f => `<option value="${f.value}">${f.name}</option>`).join('');
+  const sizeOpts = [
+    '<option value="0">自动</option>',
+    '<option value="12">小</option>',
+    '<option value="16">中</option>',
+    '<option value="20">大</option>',
+    '<option value="24">特大</option>'
+  ].join('');
+  words.forEach(w => {
+    const theme = resumeThemes[currentState.layout.theme] || resumeThemes.blue;
+    const row = document.createElement('div');
+    row.className = 'cw-row';
+    row.innerHTML = `
+      <span class="cw-text" title="${escapeHtml(w.text)}">${escapeHtml(w.text)}</span>
+      <select class="cw-size" title="字号">${sizeOpts.replace(`value="${w.size || 0}"`, `value="${w.size || 0}" selected`)}</select>
+      <input type="color" class="cw-color" value="${w.color || theme.tag}" ${w.color ? 'data-set="1"' : ''} title="颜色">
+      <button type="button" class="btn-mini cw-color-default" title="恢复默认颜色">默认</button>
+      <select class="cw-font" title="字体">${fontOpts.replace('value=""', 'value="" ' + (!w.font ? 'selected' : ''))}${w.font ? fontOpts.replace(new RegExp('value="' + w.font.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'), 'value="' + w.font + '" selected') : ''}</select>
+      <input type="number" class="cw-x" min="0" max="100" placeholder="x%" title="水平位置（留空=自动云状）" value="${w.x != null ? Math.round(w.x * 100) : ''}">
+      <input type="number" class="cw-y" min="0" max="100" placeholder="y%" title="垂直位置（留空=自动云状）" value="${w.y != null ? Math.round(w.y * 100) : ''}">
+      <button type="button" class="btn-mini cw-auto" title="恢复自动位置">自动位</button>
+      <button type="button" class="btn-mini btn-mini-danger cw-del" title="删除该词">删</button>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('.cw-size, .cw-color, .cw-font, .cw-x, .cw-y').forEach(el => {
+    el.addEventListener('input', () => {
+      if (el.classList.contains('cw-color')) el.dataset.set = '1';
+      commitCloudWords();
+    });
+    el.addEventListener('change', () => {
+      if (el.classList.contains('cw-color')) el.dataset.set = '1';
+      commitCloudWords();
+    });
+  });
+  list.querySelectorAll('.cw-color-default').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('.cw-row');
+      row.querySelector('.cw-color').dataset.set = '';
+      commitCloudWords();
+      renderCloudEditor();
+    });
+  });
+  list.querySelectorAll('.cw-auto').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('.cw-row');
+      row.querySelector('.cw-x').value = '';
+      row.querySelector('.cw-y').value = '';
+      commitCloudWords();
+    });
+  });
+  list.querySelectorAll('.cw-del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const text = btn.closest('.cw-row').querySelector('.cw-text').textContent.trim();
+      if (confirm(`从词云与技能文本中删除「${text}」？`)) {
+        removeCloudWord(text);
+        renderCloudEditor();
+      }
+    });
+  });
+}
+
+function removeCloudWord(text) {
+  const cloud = getSkillCloud();
+  cloud.words = cloud.words.filter(w => w.text !== text);
+  // 同步从技能文本移除，保证标签/词云一致
+  const tokens = skillTokens(currentState.resumeData.skills).filter(t => t !== text);
+  currentState.resumeData.skills = tokens.join('、');
+  updateResumePreview();
+  showNotification(`已删除「${text}」`, 'info');
+}
+
+function addCloudWord(text) {
+  const v = (text || '').trim();
+  if (!v) return;
+  const tokens = skillTokens(currentState.resumeData.skills);
+  if (!tokens.includes(v)) {
+    tokens.push(v);
+    currentState.resumeData.skills = tokens.join('、');
+  }
+  syncSkillCloudFromText(currentState.resumeData.skills);
+  updateResumePreview();
+  showNotification(`已添加「${v}」`, 'success');
+}
+
+function resetCloudLayout() {
+  const cloud = getSkillCloud();
+  cloud.words.forEach(w => { w.x = null; w.y = null; });
+  updateResumePreview();
+  showNotification('词云已恢复自动云状排布', 'success');
 }
 
 function shade(hex, amt) {
@@ -813,7 +1066,7 @@ function updateResumePreview() {
 
   paper.innerHTML = headerHtml + bodyHtml;
 
-  // 词云渲染（必须在 DOM 就绪后；wordcloud 或 both 模式）
+  // 词云渲染（wordcloud / both 模式；内嵌于页面技能区块，不弹窗）
   if (layout.skillMode === 'wordcloud' || layout.skillMode === 'both') {
     requestAnimationFrame(() => {
       const canvas = paper.querySelector('.skill-wordcloud-canvas');
@@ -822,12 +1075,18 @@ function updateResumePreview() {
         // 按未缩放的内容宽度设置位图尺寸（PDF 导出时 scale=1 依然清晰）
         const scale = currentState.zoomLevel || 1;
         const w = Math.max(Math.round((container.clientWidth || 300 * scale) / scale), 260);
-        const h = Math.max(160, Math.min(280, Math.round(w * 0.42)));
+        const h = Math.max(170, Math.min(300, Math.round(w * 0.45)));
         canvas.width = w;
         canvas.height = h;
         canvas.style.width = '100%';
         canvas.style.height = 'auto';
-        renderWordCloud(canvas, skillTokens(data.skills), theme);
+        // 词表与技能文本同步（保留逐词手动设置）
+        const words = syncSkillCloudFromText(data.skills);
+        const secStyle = getSectionStyle('skills');
+        const baseFont = (secStyle && secStyle.font) || currentState.typography.fontFamily || '"Microsoft YaHei","SimHei",sans-serif';
+        const sizeScale = (currentState.typography.fontSizeMultiplier || 1) * ((secStyle && secStyle.size) || 1);
+        renderWordCloud(canvas, words, theme, { baseFont, sizeScale });
+        attachCloudInteractions(canvas, words);
       }
     });
   }
@@ -2081,6 +2340,31 @@ function setupEventListeners() {
     showNotification(currentState.layout.skillMode === 'wordcloud' ? '技能已切换为词云展示' : '技能已切换为标签展示', 'success');
   });
 
+  // 词云编辑面板
+  if (elements.cloudEditBtn) elements.cloudEditBtn.addEventListener('click', () => {
+    renderCloudEditor();
+    elements.cloudEditorModal.style.display = 'flex';
+  });
+  if (elements.closeCloudEditor) elements.closeCloudEditor.addEventListener('click', () => { elements.cloudEditorModal.style.display = 'none'; });
+  if (elements.cloudEditorModal) elements.cloudEditorModal.addEventListener('click', e => { if (e.target === elements.cloudEditorModal) elements.cloudEditorModal.style.display = 'none'; });
+  if (elements.addCloudWordBtn) elements.addCloudWordBtn.addEventListener('click', () => {
+    const v = elements.cloudWordInput ? elements.cloudWordInput.value : '';
+    addCloudWord(v);
+    if (elements.cloudWordInput) elements.cloudWordInput.value = '';
+    renderCloudEditor();
+  });
+  if (elements.cloudWordInput) elements.cloudWordInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      addCloudWord(elements.cloudWordInput.value);
+      elements.cloudWordInput.value = '';
+      renderCloudEditor();
+    }
+  });
+  if (elements.resetCloudLayoutBtn) elements.resetCloudLayoutBtn.addEventListener('click', () => {
+    resetCloudLayout();
+    renderCloudEditor();
+  });
+
   // 缩放
   elements.zoomInBtn.addEventListener('click', () => { if (currentState.zoomLevel < 0.7) { currentState.zoomLevel += 0.05; updateZoom(); } });
   elements.zoomOutBtn.addEventListener('click', () => { if (currentState.zoomLevel > 0.2) { currentState.zoomLevel -= 0.05; updateZoom(); } });
@@ -2119,6 +2403,7 @@ function setupEventListeners() {
       if (elements.previewModal.style.display === 'flex') elements.previewModal.style.display = 'none';
       if (elements.historyModal && elements.historyModal.style.display === 'flex') elements.historyModal.style.display = 'none';
       if (elements.sectionManagerModal && elements.sectionManagerModal.style.display === 'flex') elements.sectionManagerModal.style.display = 'none';
+      if (elements.cloudEditorModal && elements.cloudEditorModal.style.display === 'flex') elements.cloudEditorModal.style.display = 'none';
       closeIconPicker();   // 图标选择器也可用 Esc 关闭
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); downloadAsPDF(); }

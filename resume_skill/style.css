@@ -691,16 +691,20 @@ body {
     font-weight: 500;
 }
 
-/* 技能词云 */
+/* 技能词云：无缝内嵌于页面（透明背景、无边框小框感） */
 .skill-wordcloud-wrap {
     width: 100%;
 }
 .skill-wordcloud-canvas {
     display: block;
     width: 100%;
-    border: calc(1px * var(--resume-scale)) solid var(--gray-200);
-    border-radius: calc(6px * var(--resume-scale));
-    background: #ffffff;
+    background: transparent;
+}
+.skill-wordcloud-canvas.cloud-grab {
+    cursor: grab;
+}
+.skill-wordcloud-canvas.cloud-grab:active {
+    cursor: grabbing;
 }
 
 /* 双栏版式 */
@@ -1498,7 +1502,7 @@ body {
 .resume-paper.pdf-export .skill-wordcloud-canvas {
     width: 100% !important;
     height: auto !important;
-    border: 1px solid var(--gray-200);
+    background: transparent;
 }
 .resume-paper.pdf-export .resume-columns {
     gap: 24px !important;
@@ -1959,3 +1963,76 @@ body {
     border-color: var(--primary-color);
     background: #eff6ff;
 }
+
+/* ============================================================
+   v2.6 新增样式：词云逐词编辑面板
+   ============================================================ */
+.modal-content-cloud {
+    width: 720px;
+    max-width: 96%;
+}
+.cloud-editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.cloud-editor-toolbar input {
+    flex: 1;
+    min-width: 140px;
+    padding: 7px 10px;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family);
+}
+.cloud-editor-toolbar input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+.cw-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px;
+    border-bottom: 1px dashed var(--gray-200);
+}
+.cw-text {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--gray-800);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cw-row select,
+.cw-row input[type="number"] {
+    padding: 5px 6px;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: var(--font-size-xs);
+    font-family: var(--font-family);
+    background: white;
+    color: var(--gray-700);
+}
+.cw-row select:focus,
+.cw-row input[type="number"]:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+.cw-size { width: 74px; }
+.cw-font { width: 110px; }
+.cw-x, .cw-y { width: 58px; }
+.cw-row input[type="color"] {
+    width: 30px;
+    height: 24px;
+    padding: 1px;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+}
+.cw-row .btn-mini { padding: 4px 8px; }

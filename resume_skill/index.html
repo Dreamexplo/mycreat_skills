@@ -44,7 +44,7 @@
 <body>
     <div class="container">
         <header class="app-header">
-            <h1><i class="fas fa-file-alt"></i> 简约简历生成器 <span class="version-badge">v2.5</span></h1>
+            <h1><i class="fas fa-file-alt"></i> 简约简历生成器 <span class="version-badge">v2.6</span></h1>
             <p class="subtitle">七个职业模板 · 技能词云 · 多套版式 · JSON导入导出 · 历史记录</p>
         </header>
 
@@ -168,10 +168,13 @@
                             <label for="skill-mode-select">技能展示</label>
                             <select id="skill-mode-select" class="font-select">
                                 <option value="tags" selected>标签式</option>
-                                <option value="wordcloud">词云式</option>
+                                <option value="wordcloud">词云式（内嵌页面）</option>
                                 <option value="both">标签 + 词云（同时展示）</option>
                             </select>
-                            <div class="font-size-hint">词云以紧凑字号突出核心技能；"同时展示"两者并排显示</div>
+                            <div class="font-size-hint">词云内嵌于简历技能区块（非弹窗），云状排布；拖动词块可调位置</div>
+                            <button type="button" id="cloud-edit-btn" class="btn btn-outline section-manager-btn">
+                                <i class="fas fa-cloud"></i> 编辑词云（逐词字号/颜色/字体/位置）
+                            </button>
                         </div>
                         <div class="form-group">
                             <label for="font-family-select">字体选择</label>
@@ -282,7 +285,7 @@
         </main>
 
         <footer class="app-footer">
-            <p>简约简历生成器 v2.5 &copy; 2026 | 基于794×1123像素最佳排版设计 | 个人信息条目化 · 三模式图标 · 词云 · JSON · 历史记录</p>
+            <p>简约简历生成器 v2.6 &copy; 2026 | 基于794×1123像素最佳排版设计 | 词云内嵌可编辑 · 个人信息条目化 · 三模式图标 · JSON · 历史记录</p>
         </footer>
     </div>
 
@@ -325,6 +328,25 @@
                     <button type="button" id="clear-history-btn" class="btn-mini btn-mini-danger">清空历史</button>
                 </div>
                 <div id="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 词云编辑模态框 -->
+    <div id="cloud-editor-modal" class="modal">
+        <div class="modal-content modal-content-small modal-content-cloud">
+            <div class="modal-header">
+                <h2>词云编辑（逐词设置）</h2>
+                <button type="button" class="close-modal" id="close-cloud-editor" title="关闭">&times;</button>
+            </div>
+            <div class="modal-body modal-body-panel">
+                <p class="panel-tip">每个词可单独设置 字号 / 颜色 / 字体 / 位置（x%、y%，留空=自动云状排布）。也可直接在预览区<b>拖动词块</b>微调位置。</p>
+                <div class="cloud-editor-toolbar">
+                    <input type="text" id="cloud-word-input" maxlength="14" placeholder="输入新词，回车添加">
+                    <button type="button" id="add-cloud-word-btn" class="btn-mini">＋ 添加词</button>
+                    <button type="button" id="reset-cloud-layout-btn" class="btn-mini">↺ 全部恢复自动布局</button>
+                </div>
+                <div id="cloud-editor-list"></div>
             </div>
         </div>
     </div>
