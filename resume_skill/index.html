@@ -44,7 +44,7 @@
 <body>
     <div class="container">
         <header class="app-header">
-            <h1><i class="fas fa-file-alt"></i> 简约简历生成器 <span class="version-badge">v2.4</span></h1>
+            <h1><i class="fas fa-file-alt"></i> 简约简历生成器 <span class="version-badge">v2.5</span></h1>
             <p class="subtitle">七个职业模板 · 技能词云 · 多套版式 · JSON导入导出 · 历史记录</p>
         </header>
 
@@ -94,7 +94,13 @@
                         </div>
                         <div class="form-group">
                             <label for="personal-info">个人信息</label>
-                            <textarea id="personal-info" rows="2" placeholder="姓名、电话、邮箱、地址等，每行一条：标签: 内容"></textarea>
+                            <div id="personal-items-list"></div>
+                            <button type="button" id="add-personal-item" class="btn btn-outline add-custom-section-btn">
+                                <i class="fas fa-plus"></i> 添加条目（如：政治面貌）
+                            </button>
+                            <div class="raw-toggle" id="personal-raw-toggle">✏️ 直接编辑文本</div>
+                            <textarea id="personal-info" rows="3" style="display:none;" placeholder="第一行为姓名，其余每行一条：标签: 内容"></textarea>
+                            <div class="font-size-hint">姓名仅显示在左上角；电话/邮箱/政治面貌等条目可单独编辑、排序、删除</div>
                         </div>
                         <div class="form-group">
                             <label for="personal-statement">个人宣言</label>
@@ -276,7 +282,7 @@
         </main>
 
         <footer class="app-footer">
-            <p>简约简历生成器 v2.4 &copy; 2026 | 基于794×1123像素最佳排版设计 | 三模式图标 · 区块独立样式 · 词云 · JSON · 历史记录</p>
+            <p>简约简历生成器 v2.5 &copy; 2026 | 基于794×1123像素最佳排版设计 | 个人信息条目化 · 三模式图标 · 词云 · JSON · 历史记录</p>
         </footer>
     </div>
 
@@ -301,10 +307,6 @@
             <div class="modal-body modal-body-panel">
                 <p class="panel-tip">勾选"显示"控制可见性；可修改区块标题；<strong>点图标按钮</strong>选择标题前图标（经典 SVG / 符号 / 自定义字符 / 上传图片 / 无）；<strong>点 Aa 按钮</strong>单独调整该区块的字体/字号/标题颜色/分割线（样式·颜色·粗细）/图标颜色与大小；左/右列决定双栏位置；自定义区块可切换列表/时间线/网格/纯文本版式；<strong>拖动 ⠿ 手柄调整排版顺序</strong>。</p>
                 <div id="section-manager-list"></div>
-                <div class="sm-contact-block">
-                    <h4><i class="fas fa-address-card"></i> 联系方式图标</h4>
-                    <div id="sm-contact-icons"></div>
-                </div>
             </div>
         </div>
     </div>

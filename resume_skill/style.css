@@ -1606,6 +1606,58 @@ body {
     width: 64px;
 }
 
+/* ============================================================
+   v2.5 新增样式：个人信息结构化条目编辑器
+   ============================================================ */
+.personal-item-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--gray-200);
+}
+.pi-idx {
+    width: 18px;
+    flex: none;
+    text-align: center;
+    font-size: 11px;
+    color: var(--gray-400);
+}
+.pi-name-label {
+    width: 92px;
+    flex: none;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--primary-color);
+}
+.personal-item-row input[type="text"] {
+    padding: 6px 8px;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family);
+    color: var(--gray-800);
+    min-width: 0;
+}
+.personal-item-row input[type="text"]:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+.pi-label { width: 92px; flex: none; }
+.pi-value { flex: 1; }
+.personal-item-row .edit-actions { flex: none; }
+.personal-item-row .edit-actions .btn-mini { padding: 3px 8px; }
+
+.raw-toggle {
+    margin-top: 8px;
+    font-size: var(--font-size-xs);
+    color: var(--primary-color);
+    cursor: pointer;
+    user-select: none;
+}
+.raw-toggle:hover { text-decoration: underline; }
+
 /* 图标选择按钮（区块管理行内） */
 .sm-icon-pick {
     display: inline-flex;

@@ -195,8 +195,120 @@ function sectionStyleAttr(id) {
 /** 简洁人物剪影（SVG，不依赖图标字体） */
 const USER_SVG = '<svg class="user-placeholder-svg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="14" fill="currentColor"/><path d="M12 58c2-15 10-22 20-22s18 7 20 22z" fill="currentColor"/></svg>';
 
+/* ---------------- 个人信息结构化（第一项=姓名，其余=标签：内容 条目） ---------------- */
+function parsePersonalItems(text) {
+  const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const items = [];
+  lines.forEach((line, i) => {
+    const parts = line.split(/[：:]/);
+    if (i === 0) {
+      items.push({ label: '姓名', value: (parts.length >= 2 && parts[1].trim()) ? parts[1].trim() : line });
+    } else {
+      items.push({ label: (parts[0] || '').trim(), value: parts.slice(1).join('：').trim() });
+    }
+  });
+  if (!items.length) items.push({ label: '姓名', value: '' });
+  return items;
+}
+
+/** 条目列表 → 文本（第一行为姓名，其余为 标签：内容） */
+function buildPersonalInfo(items) {
+  return (items || []).map((it, i) => {
+    const label = (it.label || '').trim();
+    const value = (it.value || '').trim();
+    if (i === 0) return value || '';
+    return `${label}：${value}`;
+  }).filter(Boolean).join('\n');
+}
+
+/** 提交条目编辑：写回 resumeData.personalInfo 并刷新预览 */
+function commitPersonalItems() {
+  const list = elements.personalItemsList;
+  if (!list) return;
+  const items = [];
+  list.querySelectorAll('.personal-item-row').forEach(row => {
+    const isName = row.classList.contains('pi-name');
+    const label = isName ? '姓名' : (row.querySelector('.pi-label') ? row.querySelector('.pi-label').value.trim() : '');
+    const value = (row.querySelector('.pi-value') ? row.querySelector('.pi-value').value.trim() : '');
+    items.push({ label, value });
+  });
+  if (!items.length) items.push({ label: '姓名', value: '' });
+  currentState.resumeData.personalInfo = buildPersonalInfo(items);
+  if (elements.personalRawText) elements.personalRawText.value = currentState.resumeData.personalInfo;
+  updateResumePreview();
+}
+
+function addPersonalItem() {
+  const items = parsePersonalItems(currentState.resumeData.personalInfo);
+  items.push({ label: '政治面貌', value: '' });
+  currentState.resumeData.personalInfo = buildPersonalInfo(items);
+  renderPersonalItemsEditor();
+  updateResumePreview();
+  showNotification('已添加条目，可修改标签（如：政治面貌/籍贯/民族）', 'success');
+}
+
+function movePersonalItem(i, dir) {
+  const items = parsePersonalItems(currentState.resumeData.personalInfo);
+  const target = i + dir;
+  if (i <= 0 || target <= 0 || target >= items.length) return;   // 姓名不可移动
+  [items[i], items[target]] = [items[target], items[i]];
+  currentState.resumeData.personalInfo = buildPersonalInfo(items);
+  renderPersonalItemsEditor();
+  updateResumePreview();
+}
+
+function deletePersonalItem(i) {
+  const items = parsePersonalItems(currentState.resumeData.personalInfo);
+  if (i <= 0) { showNotification('姓名不可删除', 'warning'); return; }
+  items.splice(i, 1);
+  currentState.resumeData.personalInfo = buildPersonalInfo(items);
+  renderPersonalItemsEditor();
+  updateResumePreview();
+  showNotification('已删除该条目', 'info');
+}
+
+function renderPersonalItemsEditor() {
+  const list = elements.personalItemsList;
+  if (!list) return;
+  const items = parsePersonalItems(currentState.resumeData.personalInfo);
+  list.innerHTML = '';
+  items.forEach((it, i) => {
+    const isName = i === 0;
+    const row = document.createElement('div');
+    row.className = 'personal-item-row' + (isName ? ' pi-name' : '');
+    row.innerHTML = `
+      <span class="pi-idx">${i + 1}</span>
+      ${isName
+        ? '<span class="pi-name-label" title="姓名显示在简历左上角，不出现在联系方式行">姓名</span>'
+        : `<input type="text" class="pi-label" data-i="${i}" value="${escapeHtml(it.label)}" placeholder="标签（如：电话）" maxlength="10">`}
+      <input type="text" class="pi-value" data-i="${i}" value="${escapeHtml(it.value)}" placeholder="${isName ? '姓名' : '内容'}">
+      ${isName ? '' : `
+        <span class="edit-actions">
+          <button type="button" class="btn-mini pi-up" data-i="${i}" ${i === 1 ? 'disabled' : ''} title="上移">↑</button>
+          <button type="button" class="btn-mini pi-down" data-i="${i}" ${i === items.length - 1 ? 'disabled' : ''} title="下移">↓</button>
+          <button type="button" class="btn-mini btn-mini-danger pi-del" data-i="${i}" title="删除">删</button>
+        </span>`}
+    `;
+    list.appendChild(row);
+  });
+
+  list.querySelectorAll('.pi-label, .pi-value').forEach(inp => {
+    inp.addEventListener('input', commitPersonalItems);
+  });
+  list.querySelectorAll('.pi-up').forEach(btn => {
+    btn.addEventListener('click', () => movePersonalItem(parseInt(btn.dataset.i, 10), -1));
+  });
+  list.querySelectorAll('.pi-down').forEach(btn => {
+    btn.addEventListener('click', () => movePersonalItem(parseInt(btn.dataset.i, 10), 1));
+  });
+  list.querySelectorAll('.pi-del').forEach(btn => {
+    btn.addEventListener('click', () => deletePersonalItem(parseInt(btn.dataset.i, 10)));
+  });
+  if (elements.personalRawText) elements.personalRawText.value = currentState.resumeData.personalInfo;
+}
+
 /* ---------------- 当前状态 ---------------- */
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 
 function defaultResumeData() {
   return {
@@ -244,7 +356,6 @@ function defaultLayout() {
     sectionIcons,
     sectionEnabled,
     sectionStyles: {},               // 区块独立样式：{ <id>: {font,size,titleColor,lineStyle,lineColor,lineWidth,iconColor,iconScale} }
-    contactIcons: {}                 // 联系方式图标：{ '<行标签>': {type,value} }
   };
 }
 
@@ -270,6 +381,10 @@ const elements = {
   templateCards: document.querySelectorAll('.template-card'),
   resumeTitle: document.getElementById('resume-title'),
   personalInfo: document.getElementById('personal-info'),
+  personalRawText: document.getElementById('personal-info'),
+  personalItemsList: document.getElementById('personal-items-list'),
+  addPersonalItemBtn: document.getElementById('add-personal-item'),
+  personalRawToggle: document.getElementById('personal-raw-toggle'),
   personalStatement: document.getElementById('personal-statement'),
   workExperience: document.getElementById('work-experience'),
   campusExperience: document.getElementById('campus-experience'),
@@ -308,7 +423,6 @@ const elements = {
   sectionManagerBtn: document.getElementById('section-manager-btn'),
   sectionManagerModal: document.getElementById('section-manager-modal'),
   sectionManagerList: document.getElementById('section-manager-list'),
-  contactIconsBox: document.getElementById('sm-contact-icons'),
   closeSectionManager: document.getElementById('close-section-manager'),
   historyBtn: document.getElementById('history-btn'),
   historyModal: document.getElementById('history-modal'),
@@ -325,7 +439,11 @@ const elements = {
 };
 
 /* ---------------- 初始化 ---------------- */
+let appInitialized = false;
+
 function initApp() {
+  if (appInitialized) return;   // 防止 DOMContentLoaded 重复触发导致监听重复绑定
+  appInitialized = true;
   migrateSavedData();
   updateTemplateUI();
   updateFormFields();
@@ -360,14 +478,14 @@ function migrateIcon(oldVal, def) {
   return def;
 }
 
-/** 规范化 layout：补齐 sectionIcons/contactIcons 默认值，并把自定义区块 id 并入 sectionOrder */
+/** 规范化 layout：补齐 sectionIcons/sectionStyles 默认值，并把自定义区块 id 并入 sectionOrder */
 function normalizeLayout(d) {
   d.layout = Object.assign(defaultLayout(), d.layout || {});
   const layout = d.layout;
   if (!layout.sectionCols) layout.sectionCols = {};
   if (!layout.sectionIcons) layout.sectionIcons = {};
   if (!layout.sectionStyles) layout.sectionStyles = {};
-  if (!layout.contactIcons) layout.contactIcons = {};
+  delete layout.contactIcons;   // v2.4 联系方式图标已移除
   const oldSymbols = layout.sectionSymbols;   // v2.2 旧字段（优先迁移）
   Object.keys(STANDARD_SECTION_DEFAULTS).forEach(id => {
     if (!(id in layout.sectionCols)) layout.sectionCols[id] = STANDARD_SECTION_DEFAULTS[id].col;
@@ -471,6 +589,7 @@ function updateFormFields() {
   elements.campusExperience.placeholder = tpl.campusExperienceHint;
   elements.education.placeholder = tpl.educationHint;
   elements.skills.placeholder = tpl.skillSuggestions;
+  renderPersonalItemsEditor();
   updateCustomSectionsUI();
 }
 
@@ -632,8 +751,9 @@ function updateResumePreview() {
   paper.style.setProperty('--theme-tag', theme.tag);
   paper.style.setProperty('--theme-name', theme.nameColor);
 
-  // 个人信息 → 联系方式
-  const contactHtml = buildContactHtml(data.personalInfo);
+  // 个人信息 → 结构化条目（第一项=姓名，仅左上角显示；其余为联系方式）
+  const personalItems = parsePersonalItems(data.personalInfo);
+  const contactHtml = buildContactHtml(personalItems);
 
   // 区块渲染函数
   const sectionRenderers = {
@@ -647,7 +767,7 @@ function updateResumePreview() {
   const headerHtml = `
     <div class="resume-header">
       <div class="resume-header-info">
-        <h1 class="resume-name">${escapeHtml(extractName(data.personalInfo))}</h1>
+        <h1 class="resume-name">${escapeHtml((personalItems[0] && personalItems[0].value) || '姓名')}</h1>
         <h2 class="resume-title">${escapeHtml(data.title)}</h2>
         ${data.personalStatement ? `<p class="personal-statement">${inlineMd(data.personalStatement)}</p>` : ''}
         <div class="contact-info">
@@ -722,46 +842,14 @@ function extractName(personalInfo) {
   return first.trim() || '姓名';
 }
 
-/* 联系方式图标：已配置用配置，否则按标签类型自动配经典图标 */
-function defaultContactIcon(label) {
-  if (/电话|手机/.test(label)) return { type: 'svg', value: 'phone' };
-  if (/邮箱|邮件/.test(label)) return { type: 'svg', value: 'email' };
-  if (/地址|住址/.test(label)) return { type: 'svg', value: 'map-pin' };
-  if (/微信|WeChat/.test(label)) return { type: 'svg', value: 'chat' };
-  if (/GitHub/.test(label)) return { type: 'svg', value: 'link' };
-  if (/领英|LinkedIn/.test(label)) return { type: 'svg', value: 'briefcase' };
-  if (/博客|网站|主页/.test(label)) return { type: 'svg', value: 'globe' };
-  return { type: 'none', value: '' };
-}
-
-function getContactIcon(label) {
-  const layout = currentState.layout;
-  const stored = layout.contactIcons && layout.contactIcons[label];
-  return stored ? normalizeIcon(stored) : defaultContactIcon(label);
-}
-
-function setContactIcon(label, cfg) {
-  if (!currentState.layout.contactIcons) currentState.layout.contactIcons = {};
-  if (cfg === 'auto' || cfg === null) {
-    delete currentState.layout.contactIcons[label];   // 恢复自动默认
-  } else {
-    currentState.layout.contactIcons[label] = normalizeIcon(cfg);
-  }
-}
-
-function buildContactHtml(personalInfo) {
-  // 联系方式：每行可按标签配图标（经典/符号/自定义/上传图片/取消），不依赖图标字体
+/** 联系方式行：只渲染姓名之后的条目（姓名仅左上角显示），条目前不带图标，纯文本 标签：内容 */
+function buildContactHtml(items) {
   let html = '';
-  (personalInfo || '').split('\n').forEach(line => {
-    line = line.trim();
-    if (!line) return;
-    const parts = line.split(/[：:]/);
-    if (parts.length >= 2) {
-      const label = parts[0];
-      html += `<span>${iconHtml(getContactIcon(label))}${inlineMd(line)}</span>`;
-    } else {
-      html += `<span>${inlineMd(line)}</span>`;
-    }
+  (items || []).slice(1).forEach(it => {
+    const label = (it.label || '').trim();
+    const value = (it.value || '').trim();
+    if (!label && !value) return;
+    html += `<span>${inlineMd(label ? `${label}：${value}` : value)}</span>`;
   });
   return html;
 }
@@ -1467,44 +1555,6 @@ function updateSectionManagerUI() {
       }
     });
   });
-
-  renderContactIconsUI();
-}
-
-/* ---------------- 联系方式图标（个人信息每栏：经典/符号/自定义/上传图片/无） ---------------- */
-function renderContactIconsUI() {
-  const box = elements.contactIconsBox;
-  if (!box) return;
-  const personalInfo = currentState.resumeData.personalInfo || '';
-  const labels = [];
-  personalInfo.split('\n').forEach(line => {
-    const parts = line.trim().split(/[：:]/);
-    if (parts.length >= 2 && parts[0].trim() && !labels.includes(parts[0].trim())) {
-      labels.push(parts[0].trim());
-    }
-  });
-  box.innerHTML = '';
-  if (!labels.length) {
-    box.innerHTML = '<p class="panel-tip">在"个人信息"中按「标签: 内容」填写后，这里可按标签设置图标。</p>';
-    return;
-  }
-  labels.forEach(label => {
-    const row = document.createElement('div');
-    row.className = 'sm-contact-row';
-    row.innerHTML = `
-      <span class="sm-contact-label">${escapeHtml(label)}</span>
-      <button type="button" class="sm-icon-pick" data-label="${escapeHtml(label)}" title="该栏目前图标：经典/符号/自定义/上传图片/无">${iconChipHtml(getContactIcon(label))}</button>
-      <span class="sm-contact-tip">自动配 ${escapeHtml((defaultContactIcon(label).value) || '无')}</span>`;
-    box.appendChild(row);
-    row.querySelector('.sm-icon-pick').addEventListener('click', e => {
-      const lb = e.target.closest('button').dataset.label;
-      openIconPicker(e.target.closest('button'), getContactIcon(lb), cfg => {
-        setContactIcon(lb, cfg);
-        renderContactIconsUI();
-        updateResumePreview();
-      }, { allowAuto: true });
-    });
-  });
 }
 
 /* ---------------- 图标选择器（弹层：经典 SVG / 符号 / 自定义字符 / 上传图片 / 无） ---------------- */
@@ -1967,7 +2017,22 @@ function setupEventListeners() {
     });
   };
   bind(elements.resumeTitle, 'title');
-  bind(elements.personalInfo, 'personalInfo');
+  if (elements.personalInfo) elements.personalInfo.addEventListener('input', () => {
+    currentState.resumeData.personalInfo = elements.personalInfo.value;
+    renderPersonalItemsEditor();
+    updateResumePreview();
+  });
+  // 个人信息条目编辑器：新增 / 文本模式切换
+  if (elements.addPersonalItemBtn) elements.addPersonalItemBtn.addEventListener('click', addPersonalItem);
+  if (elements.personalRawToggle) elements.personalRawToggle.addEventListener('click', () => {
+    const raw = elements.personalInfo;
+    if (raw) {
+      const hidden = raw.style.display === 'none';
+      raw.style.display = hidden ? '' : 'none';
+      elements.personalRawToggle.textContent = hidden ? '✏️ 收起文本模式' : '✏️ 直接编辑文本';
+      if (hidden) raw.value = currentState.resumeData.personalInfo;
+    }
+  });
   bind(elements.personalStatement, 'personalStatement');
   bind(elements.workExperience, 'workExperience');
   bind(elements.education, 'education');
