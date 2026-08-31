@@ -1270,9 +1270,24 @@ function updateZoom() {
   paper.style.padding = `calc(40px * ${scale})`;
 }
 
+/* ---------------- 词云位图复制到克隆体 ---------------- */
+// cloneNode 只复制 canvas 元素属性、不复制像素位图，
+// 导出 PDF/PNG 与全屏预览都是基于克隆体渲染的，先把实时画布上的词云位图画到克隆体上。
+function copyCloudToClone(root) {
+  if (!root) return;
+  const live = elements.resumeContent.querySelector('.skill-wordcloud-canvas');
+  const clone = root.querySelector('.skill-wordcloud-canvas');
+  if (!live || !clone) return;
+  clone.width = live.width;
+  clone.height = live.height;
+  const ctx = clone.getContext('2d');
+  if (ctx) ctx.drawImage(live, 0, 0);
+}
+
 /* ---------------- 全屏预览 ---------------- */
 function showFullscreenPreview() {
   const modalContent = elements.resumeContent.cloneNode(true);
+  copyCloudToClone(modalContent);
   modalContent.classList.add('pdf-export');
   modalContent.style.width = '794px';
   modalContent.style.height = '1123px';
@@ -1306,6 +1321,7 @@ async function downloadAsPDF() {
     temp.style.left = '-9999px';
     temp.style.top = '0';
     temp.style.setProperty('--resume-scale', '1', 'important');
+    copyCloudToClone(temp);
     document.body.appendChild(temp);
 
     // 等待词云 canvas 渲染完成
@@ -1356,6 +1372,7 @@ async function downloadAsPNG() {
     temp.style.left = '-9999px';
     temp.style.top = '0';
     temp.style.setProperty('--resume-scale', '1', 'important');
+    copyCloudToClone(temp);
     document.body.appendChild(temp);
     await new Promise(resolve => setTimeout(resolve, 120));
 
